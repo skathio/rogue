@@ -69,8 +69,8 @@ dotnet test tests/SkathIO.Rogue.Generator.Tests -c Release   # one project
   allocation thresholds in `.bench/thresholds.json`), `docs/`, `site/`.
 - Docs at `/rogue/docs/`: hashira builds them from `docs/*.md` as they are (no front matter or
   link edits) and `.github/pages.json` (sidebar labels, header links, `governance.md` and
-  `roadmap.md` unpublished, `accent` and `accent_dark` the light and dark brand colours;
-  `.github/docs-sidebar.css`, its `theme_css`, only wraps long API names in the sidebar).
+  `roadmap.md` unpublished, `accent` and `accent_dark` the light and dark brand colours; there
+  is no theme override: hashira's own docs theme wraps long API names in the sidebar).
   `tools/docs-api/` holds `docfx.json`, `pre-build.sh` and `clean-api.mjs`, which generate the API
   pages under `/rogue/docs/api/` from the `///` comments and the sidebar that groups them by
   namespace and kind (`$DOCS_STAGE/.sidebar.json`: the guides of `pages.json`'s `sidebar` first),
@@ -112,12 +112,13 @@ dotnet test tests/SkathIO.Rogue.Generator.Tests -c Release   # one project
   the branch up to date, so the job that calls `nuget-package-ci.yml` must keep the id `ci`.
 - Releases are manual: the maintainer dispatches `publish.yml` with a `bump`, and the release needs
   approval in the `production` environment. Its `site-check` job first builds and scans the Pages
-  site (`pages-site.yml` with `deploy: false`), so a broken docs build stops the release before the
-  push; it then packs, pushes to nuget.org over OIDC, tags, and deploys that same build (`site.yml`
-  with `released: true`, which passes `prebuilt: true`). The prebuilt site is kept for one day: if
-  `publish` is approved later, the packages and tag still go out and only `site` fails, so run
-  `site.yml` by hand, approved in `production`. Prep steps are in the `release-prep` skill. Agents
-  never dispatch a release.
+  site (hashira's `pages-build.yml`, which needs `contents: read` only), so a broken docs build
+  stops the release before the push; it then packs, pushes to nuget.org over OIDC, tags, and
+  deploys that same build (`site.yml` with `released: true`, which passes `prebuilt: true`). The
+  prebuilt site is kept for 7 days: if `publish` is approved later, the packages and tag still go
+  out and only `site` fails, so run `site.yml` by hand with `source: latest-release`, approved in
+  `production`, which deploys the released tag's tree, not main's. Prep steps are in the
+  `release-prep` skill. Agents never dispatch a release.
 - `site.yml` calls hashira's `pages-site.yml@v3`, which copies `site/` to the root, adds the site
   kit in `_kit/`, builds the docs under `docs/` and deploys; only `publish.yml` may pass
   `released: true`, and `pages-site.yml` refuses it unless the run holds an approved `production`

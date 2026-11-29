@@ -39,6 +39,7 @@ The source of these steps is `docs/governance.md`, "Release readiness".
 
 7. Open the PR as `chore: release X.Y.Z prep` or `docs(changelog): …`, state the recommended bump,
    wait for green CI, and hand off. The maintainer merges and dispatches `publish.yml`. Tell the
-   maintainer that the site built by its `site-check` job is kept for one day: if `publish` is
+   maintainer that the site built by its `site-check` job is kept for 7 days: if `publish` is
    approved later, the packages and the tag still go out and only the `site` job fails, so run
-   `site.yml` by hand, approved in `production`.
+   `site.yml` by hand with `source: latest-release`, approved in `production`. That deploys the
+   released tag's tree; the default `source: main` would publish main as the release's site.

@@ -2,8 +2,9 @@
 // - pages-site.yml refuses `released: true` unless the run already holds an approved `production`
 //   review, so site.yml's own github.workflow_ref guard and release-guard.test.mjs are gone, and
 //   only publish.yml passes `released: true`, after its approved job;
-// - publish.yml builds the Pages site once with a `deploy: false` pages-site call that the tagging
-//   job needs, and its released call deploys that artifact (`prebuilt: true`, `artifact_name`);
+// - publish.yml builds the Pages site once with a build-only call (pages-build.yml since hashira
+//   v3.5.0, or a `deploy: false` pages-site call) that the tagging job needs, and its released
+//   call deploys that artifact (`prebuilt: true`, `artifact_name`);
 // - the API reference gets a grouped sidebar again (pages.json groups or folder sections, or a
 //   $DOCS_STAGE/.sidebar.json the pre-build writes), and every guide stays in the sidebar;
 // - pages.json's accent_dark replaces .github/pages-theme.css, with the brand colours the docs and
@@ -33,6 +34,7 @@ const PAGES_JSON = '.github/pages.json'
 const LANDING = 'site/index.html'
 const PAGES_SITE = 'skathio/hashira/.github/workflows/pages-site.yml@v3'
 const LOCAL_SITE = './.github/workflows/site.yml'
+const PAGES_BUILD = 'skathio/hashira/.github/workflows/pages-build.yml@v3'
 const DOCS_BUILD = 'skathio/hashira/.github/actions/docs-build@v3'
 const NUGET_CI = 'skathio/hashira/.github/workflows/nuget-package-ci.yml@v3'
 const THEME_CSS = ['pages', 'theme.css'].join('-')
@@ -144,19 +146,20 @@ function siteCaller() {
   return found[0]
 }
 
-// The pages-site.yml input `key` a publish.yml job passes: its own `with` when it calls
-// pages-site.yml, or site.yml's caller's `with` with each `${{ inputs.x }}` taken from the job.
+// The pages-site.yml (or pages-build.yml) input `key` a publish.yml job passes: its own `with`
+// when it calls one of them, or site.yml's caller's `with` with each `${{ inputs.x }}` taken from
+// the job.
 function pagesInput(job, key) {
-  if (jobUses(job) === PAGES_SITE) {
+  if ([PAGES_SITE, PAGES_BUILD].includes(jobUses(job))) {
     return withValue(job, key)
   }
-  assert.equal(jobUses(job), LOCAL_SITE, 'not a call of pages-site.yml or site.yml')
+  assert.equal(jobUses(job), LOCAL_SITE, 'not a call of pages-site.yml, pages-build.yml or site.yml')
   const value = withValue(siteCaller(), key)
   const forwarded = value?.match(/^\$\{\{\s*inputs\.([A-Za-z0-9_-]+)\s*\}\}$/)
   return forwarded ? withValue(job, forwarded[1]) : value
 }
 
-const pagesCalls = () => Object.entries(jobs(PUBLISH_YML)).filter(([, job]) => [PAGES_SITE, LOCAL_SITE].includes(jobUses(job)))
+const pagesCalls = () => Object.entries(jobs(PUBLISH_YML)).filter(([, job]) => [PAGES_SITE, PAGES_BUILD, LOCAL_SITE].includes(jobUses(job)))
 
 function onePagesCall(predicate, what) {
   const found = pagesCalls().filter(([, job]) => predicate(job))
@@ -164,7 +167,9 @@ function onePagesCall(predicate, what) {
   return found[0]
 }
 
-const buildOnlyCall = () => onePagesCall((job) => pagesInput(job, 'deploy') === 'false', 'deploy: false pages-site')
+// pages-build.yml never deploys; a pages-site.yml call builds only with deploy: false.
+const buildsOnly = (job) => jobUses(job) === PAGES_BUILD || pagesInput(job, 'deploy') === 'false'
+const buildOnlyCall = () => onePagesCall(buildsOnly, 'build-only (pages-build.yml or deploy: false pages-site)')
 const releasedCall = () => onePagesCall((job) => pagesInput(job, 'released') === 'true', 'released: true pages-site')
 
 // ---------------------------------------------------------------- the released guard
@@ -205,13 +210,13 @@ describe('publish.yml builds the site once, before the tag, and deploys that bui
     assert.ok(!steps.some((s) => usesOf(s) === DOCS_BUILD), `publish.yml still uses ${DOCS_BUILD}`)
   })
 
-  test('a deploy: false call builds with site.yml\'s pre-build command and .NET 10.0.x', () => {
+  test('a build-only call builds with site.yml\'s pre-build command and .NET 10.0.x', () => {
     const [, job] = buildOnlyCall()
     assert.equal(norm(pagesInput(job, 'docs_pre_build_command')), norm(withValue(siteCaller(), 'docs_pre_build_command')))
     assert.equal(pagesInput(job, 'dotnet_version'), '10.0.x')
   })
 
-  test('the job that tags the release (nuget-push) needs the deploy: false call', () => {
+  test('the job that tags the release (nuget-push) needs the build-only call', () => {
     const [buildId] = buildOnlyCall()
     const tagging = Object.entries(jobs(PUBLISH_YML))
       .filter(([, job]) => stepsOf(job).some((s) => (usesOf(s) ?? '').startsWith('skathio/hashira/.github/actions/nuget-push@')))
@@ -224,7 +229,7 @@ describe('publish.yml builds the site once, before the tag, and deploys that bui
     assert.equal(pagesInput(job, 'prebuilt'), 'true')
   })
 
-  test('the released call names the artifact the deploy: false call uploads', () => {
+  test('the released call names the artifact the build-only call uploads', () => {
     const [, released] = releasedCall()
     const [, built] = buildOnlyCall()
     const name = pagesInput(released, 'artifact_name')

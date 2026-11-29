@@ -1,10 +1,11 @@
 # Deploys the project page in site/ and its docs to GitHub Pages (https://skathio.github.io/rogue/)
 # through hashira's pages-site.yml, the shared Pages flow of the skathio project sites.
 #
-# One release, one approval. publish.yml builds the site before it tags (a `deploy: false` call of
-# pages-site.yml) and calls this after `publish`, which already passed the `production`
-# Environment's owner approval, so the page goes out after the package with no second approval
-# (`released: true` skips pages-site's `gate`) and deploys that build (`prebuilt: true`). Run by
+# One release, one approval. publish.yml builds the site before it tags (its `site-check` job calls
+# hashira's pages-build.yml, which builds, scans and uploads but never deploys) and calls this after
+# `publish`, which already passed the `production` Environment's owner approval, so the page goes
+# out after the package with no second approval (`released: true` skips pages-site's `gate`) and
+# deploys that build (`prebuilt: true`). Run by
 # hand, for a page-only fix, it builds and waits at that gate for the same approval. pages-site.yml
 # itself refuses `released: true` unless the run already holds an approved `production` review,
 # so a hand run that sets it is refused there. There is no push trigger: a deploy is always a
@@ -16,8 +17,11 @@
 # highest vX.Y.Z tag. The docs_pre_build_command below, tools/docs-api/pre-build.sh, writes the
 # API reference and its grouped sidebar into the staged docs before VitePress runs. ci.yml and
 # publish.yml pass the same command, so keep the three copies equal. A deploy that fails after the
-# push (a network error in restore or docfx) is not retried here: re-run this workflow by hand,
-# approved in `production`.
+# push (a network error in restore or docfx), or that finds the release's build expired (it is
+# kept 7 days), is not retried here: re-run this workflow by hand with `source: latest-release`,
+# approved in `production`. That builds and deploys the highest vX.Y.Z tag's tree, which must be
+# on main, not main's own commit, which may already hold changes the release does not. A hand run
+# for a page-only fix keeps the default `source: main`.
 name: site
 
 on:
@@ -29,10 +33,16 @@ on:
         description: "Leave unchecked. Only a release deploys without the approval; a hand run with this set is refused."
         type: boolean
         default: false
+      # A hand run only: a release calls this with no source, and the call below falls back to main.
+      source:
+        description: "What to build and deploy. main (default) for a page-only fix; latest-release to redeploy the released tag's tree after a release's site deploy failed."
+        type: choice
+        options: [main, latest-release]
+        default: main
   workflow_call:
     inputs:
       released:
-        description: "true only from a release job that already passed the production approval in the same run, after a deploy: false call of pages-site.yml uploaded the site (released deploys that build)."
+        description: "true only from a release job that already passed the production approval in the same run, after a pages-build.yml call uploaded the site (released deploys that build)."
         type: boolean
         default: false
 
@@ -49,6 +59,9 @@ jobs:
     uses: skathio/hashira/.github/workflows/pages-site.yml@v3 # moving major tag: new v3.x releases apply with no PR
     with:
       released: ${{ inputs.released }}
+      # workflow_call has no source input, so on a release inputs.source is empty and this resolves
+      # to main (the release commit); pages-site.yml refuses an empty source.
+      source: ${{ inputs.source || 'main' }}
       # A released run deploys the site publish.yml's `site-check` job built in the same run
       # (pages-site.yml's default artifact name), so a release builds and scans it once, before
       # the tag. A hand run builds.

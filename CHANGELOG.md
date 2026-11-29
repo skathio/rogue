@@ -21,7 +21,8 @@ All notable changes to SkathIO.Rogue are documented here. The format is based on
 - The project page is deployed only from `main`: a hand-run deploy from another branch is refused,
   and a release deploys it only from `main` and only while its commit holds the highest version tag.
 - A release builds and scans the project page and its docs once, before it pushes the packages and
-  the tag, and deploys that same build after the approval.
+  the tag, and deploys that same build after the approval, when it comes within 7 days. A release
+  site deploy that fails is redeployed from the release tag, not from `main`.
 
 ## [2.0.0] - 2026-11-22
 
