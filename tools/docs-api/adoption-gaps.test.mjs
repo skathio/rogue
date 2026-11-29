@@ -85,8 +85,9 @@ test('pre-build.sh stops with a message, before any restore, when DOCS_STAGE is 
 
 test('publish.yml says the prebuilt site expires, and how to deploy when the approval comes later', () => {
   const comments = read('.github/workflows/publish.yml').split('\n').filter((l) => l.trim().startsWith('#')).join(' ').replace(/\s*#\s*/g, ' ')
-  assert.match(comments, /kept for (?:one|1) day/)
+  assert.match(comments, /kept for (?:7|seven) days/)
   assert.match(comments, /run site\.yml by hand/)
+  assert.match(comments, /source: latest-release/)
 })
 
 // Neither main nor this branch makes the phone landing wider than its viewport any more (the
@@ -99,11 +100,11 @@ test('the visual-test skill no longer calls a 647px-wide phone page a known base
 
 // The release-only path that publish.yml's comment names must also reach the people who run a
 // release: CLAUDE.md's release bullet and the release-prep skill.
-test('CLAUDE.md and the release-prep skill say the prebuilt site expires in one day, and the recovery', () => {
+test('CLAUDE.md and the release-prep skill say the prebuilt site expires in 7 days, and the recovery', () => {
   for (const file of ['CLAUDE.md', '.claude/skills/release-prep/SKILL.md']) {
     const text = read(file).replace(/\s+/g, ' ')
-    assert.match(text, /kept for (?:one|1) day/, `${file} does not give the one-day limit`)
-    assert.match(text, /run `?site\.yml`? by hand/, `${file} does not give the recovery`)
+    assert.match(text, /kept for (?:7|seven) days/, `${file} does not give the 7-day limit`)
+    assert.match(text, /run `?site\.yml`? by hand with `?source: latest-release`?/, `${file} does not give the recovery`)
     assert.match(text, /approved in (?:the )?`?production`?/, `${file} does not say the hand run is approved in production`)
   }
 })

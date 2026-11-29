@@ -1,7 +1,7 @@
 // Rules for building and deploying the docs with hashira's shared Pages flow: site.yml calls
 // pages-site.yml@v3 with .NET 10 and a docs_pre_build_command, tools/docs-api/pre-build.sh, that
 // runs docfx and clean-api.mjs into $DOCS_STAGE/api; ci.yml builds the docs with docs-build and
-// publish.yml with a deploy: false pages-site.yml call, both with the same command; the API
+// publish.yml with a pages-build.yml call, both with the same command; the API
 // tooling lives in tools/docs-api/ and the old docs folder is gone; .github/pages.json keeps
 // /rogue/docs/ and /rogue/docs/api/ where they are and passes hashira's own `cli.js --check`; and
 // the workflows keep the repo's conventions (deny-all permissions, hashira at the moving v3 tag,
@@ -27,6 +27,7 @@ const CI_YML = '.github/workflows/ci.yml'
 const PUBLISH_YML = '.github/workflows/publish.yml'
 const PAGES_JSON = '.github/pages.json'
 const PAGES_SITE = 'skathio/hashira/.github/workflows/pages-site.yml@v3'
+const PAGES_BUILD = 'skathio/hashira/.github/workflows/pages-build.yml@v3'
 const DOCS_BUILD = 'skathio/hashira/.github/actions/docs-build@v3'
 const OLD_DOCS_DIR = ['docs', 'site'].join('-')
 const PRE_BUILD = 'tools/docs-api/pre-build.sh'
@@ -268,16 +269,16 @@ describe('ci.yml and publish.yml build the docs with the same pre-build command'
     })
   }
 
-  test('publish.yml site-check builds the site with pages-site.yml, deploy: false and the same command', () => {
+  test('publish.yml site-check builds the site with pages-build.yml and the same command', () => {
     const job = siteCheck()
     assert.ok(job, 'publish.yml has no site-check job')
-    assert.equal(scalar(keyBlock(job, 'uses', 4)), PAGES_SITE)
-    assert.equal(scalar(keyBlock(withOf(job), 'deploy')), 'false')
+    assert.equal(scalar(keyBlock(job, 'uses', 4)), PAGES_BUILD)
+    assert.equal(scalar(keyBlock(withOf(job), 'deploy')), null)
     assert.equal(norm(scalar(keyBlock(withOf(job), 'docs_pre_build_command'))), norm(sitePreBuild()))
   })
 
-  test('publish.yml site-check grants only what GitHub checks for pages-site.yml\'s skipped deploy', () => {
-    assert.deepEqual(permissions(siteCheck(), 4), { contents: 'read', pages: 'write', 'id-token': 'write' })
+  test('publish.yml site-check grants only contents: read, all pages-build.yml asks for', () => {
+    assert.deepEqual(permissions(siteCheck(), 4), { contents: 'read' })
   })
 
   test('publish.yml pushes only after site-check passed', () => {
