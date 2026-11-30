@@ -43,3 +43,26 @@ updates:
       # these NuGet packages, and the grouped update kept proposing 5.9.0 (#32, #36).
       - dependency-name: "Microsoft.CodeAnalysis.CSharp"
       - dependency-name: "Microsoft.CodeAnalysis.CSharp.Workspaces"
+      # Ignored as well because Dependabot bypasses the CSharp rule above through it: when it
+      # bumps Microsoft.CodeAnalysis.Analyzers in the source generator project (which references
+      # both), its NuGet updater also moves Microsoft.CodeAnalysis.CSharp to the same version in
+      # the same step, before the ignore list is checked (Dependabot job log, 2026-11-27: "Updated
+      # dependency Microsoft.CodeAnalysis.Analyzers from version 5.9.0 to 5.12.0" then
+      # "...Microsoft.CodeAnalysis.CSharp from version 5.0.0 to 5.12.0"; that broke restore on #61
+      # and #64 with NU1608 against the 5.0.0 Workspaces). Analyzers is dev-time only, so a
+      # maintainer bumps it by hand, leaving CSharp at 5.0.0.
+      - dependency-name: "Microsoft.CodeAnalysis.Analyzers"
+      # Major versions only, while the runtime packages under src/ target net8.0. The 11.x
+      # Microsoft.Extensions.* packages and Microsoft.Data.SqlClient 8.x dropped net8.0: on net8.0
+      # they resolve to netstandard2.0, and Microsoft.Extensions.* emits a "doesn't support net8.0"
+      # build warning. Microsoft.SourceLink.GitHub 11.x brings System.IO.Hashing 11 into every
+      # packable project, which emits the same warning on net8.0. Patch and minor updates still
+      # come through.
+      # Remove this rule when net8.0 is dropped (a test in SkathIO.Rogue.Generator.Tests checks
+      # the rule and the net8.0 targets together).
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Data.SqlClient"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.SourceLink.GitHub"
+        update-types: ["version-update:semver-major"]
