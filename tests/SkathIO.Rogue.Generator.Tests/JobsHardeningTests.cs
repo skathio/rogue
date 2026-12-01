@@ -571,15 +571,28 @@ internal sealed class HardeningRig : IAsyncDisposable
     }
 
     /// <summary>
-    /// Waits until a timer would fire within the lease, moves the clock to just short of the lease, and
-    /// waits for the renewal that brings.
+    /// Waits until a timer would fire within the lease, then moves the clock to just short of the lease
+    /// one renewal at a time: to each renewal's due time, waiting for its store call and for the next
+    /// renewal to be armed before moving on.
     /// </summary>
+    /// <remarks>
+    /// The clock never moves while a renewal is in flight. Jumping the whole way at once let a renewal
+    /// read the clock partway through the jump and arm its successor after it, so the next renewal
+    /// could come after the lease had run out, and the store rightly refused it.
+    /// </remarks>
     public async Task FireRenewalAsync()
     {
         await Clock.WaitForTimerWithinAsync(_justUnderLease);
-        int before = Store.ExtendCalls;
-        Clock.Advance(_justUnderLease);
-        await Store.Changed.WaitUntilAsync(() => Store.ExtendCalls > before);
+        DateTimeOffset target = Clock.GetUtcNow() + _justUnderLease;
+        while (Clock.NextDueBy(target) is { } due)
+        {
+            int extends = Store.ExtendCalls;
+            int armed = Clock.Armed;
+            Clock.Advance(due - Clock.GetUtcNow());
+            await Store.Changed.WaitUntilAsync(() => Store.ExtendCalls > extends);
+            await Clock.Changed.WaitUntilAsync(() => Clock.Armed > armed);
+        }
+        Clock.Advance(target - Clock.GetUtcNow());
     }
 
     public async Task RenewThroughAsync(int rounds)
@@ -804,6 +817,7 @@ internal sealed class HardeningClock : TimeProvider
     private readonly object _gate = new object();
     private readonly List<ClockTimer> _timers = new List<ClockTimer>();
     private DateTimeOffset _now = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    private int _armed;
 
     public Notifier Changed { get; } = new Notifier();
 
@@ -830,8 +844,14 @@ internal sealed class HardeningClock : TimeProvider
         return timer;
     }
 
+    /// <summary>How many times a timer has been armed to fire, by creating it or changing it.</summary>
+    public int Armed => Volatile.Read(ref _armed);
+
     /// <summary>Completes once a timer is armed to fire within <paramref name="within"/> of now.</summary>
     public Task WaitForTimerWithinAsync(TimeSpan within) => Changed.WaitUntilAsync(() => NextDueBy(GetUtcNow() + within, move: false) is not null);
+
+    /// <summary>When the earliest armed timer is due, if it is due by <paramref name="target"/>.</summary>
+    public DateTimeOffset? NextDueBy(DateTimeOffset target) => NextDueBy(target, move: false)?.DueAt;
 
     public void Advance(TimeSpan by)
     {
@@ -878,6 +898,10 @@ internal sealed class HardeningClock : TimeProvider
             {
                 DueAt = dueTime == Timeout.InfiniteTimeSpan ? null : _clock._now + dueTime;
                 _period = period == Timeout.InfiniteTimeSpan ? TimeSpan.Zero : period;
+            }
+            if (dueTime != Timeout.InfiniteTimeSpan)
+            {
+                Interlocked.Increment(ref _clock._armed);
             }
             _clock.Changed.Notify();
             return true;
