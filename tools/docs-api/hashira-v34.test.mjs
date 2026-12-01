@@ -311,9 +311,11 @@ describe('accent_dark replaces the theme CSS with the same brand colours', () =>
     assert.equal(found.status, 1, `still referred to:\n${found.stdout}${found.stderr}`)
   })
 
+  // The grouped sidebar shipped in 3.0.0, so that release's notes are the ones to check.
   test('the changelog no longer says the API pages are in a flat sidebar', () => {
-    const unreleased = read('CHANGELOG.md').split(/^## \[Unreleased\]\s*$/m)[1]?.split(/^## \[/m)[0] ?? ''
-    assert.ok(!/flat\s+sidebar/.test(unreleased), 'the [Unreleased] section still describes a flat sidebar')
+    const release = read('CHANGELOG.md').split(/^## \[3\.0\.0\][^\n]*$/m)[1]?.split(/^## \[/m)[0] ?? ''
+    assert.ok(release, 'CHANGELOG.md has no [3.0.0] section')
+    assert.ok(!/flat\s+sidebar/.test(release), 'the [3.0.0] section still describes a flat sidebar')
   })
 })
 
