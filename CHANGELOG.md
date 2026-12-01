@@ -23,6 +23,17 @@ All notable changes to SkathIO.Rogue are documented here. The format is based on
 - A release builds and scans the project page and its docs once, before it pushes the packages and
   the tag, and deploys that same build after the approval, when it comes within 7 days. A release
   site deploy that fails is redeployed from the release tag, not from `main`.
+- **Breaking:** every runtime package now targets `net10.0` and `net11.0`. The `net8.0` build is
+  gone (see Removed).
+- Dependencies: `Microsoft.Extensions.*` 10.0.14→11.0.0, Microsoft.Data.SqlClient 7.1.2→8.0.0 (in
+  `SkathIO.Rogue.Jobs.SqlServer`), Npgsql 10.0.3→10.0.4, RabbitMQ.Client
+  7.2.2→7.3.0. `Microsoft.CodeAnalysis.CSharp` stays at 5.0.0, so the generators still load on
+  older .NET SDKs.
+
+### Removed
+
+- The `net8.0` build of every runtime package. .NET 8 left support in November 2026; apps on .NET 8
+  stay on 2.x.
 
 ## [2.0.0] - 2026-11-22
 

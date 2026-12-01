@@ -46,7 +46,7 @@ public sealed class HousekeepingRulesTests : IClassFixture<HousekeepingRulesTest
         ("src/SkathIO.Rogue.Validation.FluentValidation/SkathIO.Rogue.Validation.FluentValidation.csproj", "SkathIO.Rogue.Validation.FluentValidation.SourceGenerator"),
     };
 
-    private static readonly string[] _runtimeFrameworks = { "net8.0", "net10.0" };
+    private static readonly string[] _runtimeFrameworks = { "net10.0", "net11.0" };
 
     public static TheoryData<string> NetStandardOnlyEntries()
     {

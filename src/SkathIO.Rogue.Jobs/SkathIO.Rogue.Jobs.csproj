@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <PackageId>SkathIO.Rogue.Jobs</PackageId>
     <Description>Background jobs for SkathIO.Rogue: any command can be enqueued and runs its handler on a worker, with retries, backoff, dead-lettering and source-generated dispatch and serialization (no reflection).</Description>

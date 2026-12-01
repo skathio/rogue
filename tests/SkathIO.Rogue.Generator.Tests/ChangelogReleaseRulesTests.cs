@@ -203,8 +203,11 @@ public sealed class ChangelogReleaseRulesTests
         Assert.True(unpinned.Length == 0, "The 2.0.0 section names dependencies Directory.Packages.props does not pin: " + string.Join(", ", unpinned));
     }
 
+    // 2.0.0 is released, and its notes keep the targets it shipped; net8.0 was dropped after it.
+    private static readonly string[] _released200Targets = { "net10.0", "net8.0" };
+
     [Fact]
-    public void EveryNewPackageEntry_StatesTheTargetsItsProjectBuilds()
+    public void EveryNewPackageEntry_StatesTheTargets200Shipped()
     {
         string release = Normalize(Release());
         var wrong = new List<string>();
@@ -213,22 +216,21 @@ public sealed class ChangelogReleaseRulesTests
             Match entry = Regex.Match(release, @"(?ms)^- New package: `" + Regex.Escape(package) + @"`(?<body>.*?)(?=^- |^### |\z)");
             Assert.True(entry.Success, "No entry for " + package + ".");
             string[] stated = Regex.Matches(entry.Groups["body"].Value, @"`(?<tfm>net[\w.]+)`").Select(static m => m.Groups["tfm"].Value).Distinct().OrderBy(static t => t, StringComparer.Ordinal).ToArray();
-            string[] built = TargetFrameworks(package);
-            if (!stated.SequenceEqual(built))
+            if (!stated.SequenceEqual(_released200Targets))
             {
-                wrong.Add(package + ": states " + string.Join(";", stated) + ", builds " + string.Join(";", built));
+                wrong.Add(package + ": states " + string.Join(";", stated) + ", 2.0.0 shipped " + string.Join(";", _released200Targets));
             }
         }
 
-        Assert.True(wrong.Count == 0, "Target claims that do not match the project files:\n" + string.Join("\n", wrong));
+        Assert.True(wrong.Count == 0, "Target claims that do not match what 2.0.0 shipped:\n" + string.Join("\n", wrong));
     }
 
     [Theory]
     [MemberData(nameof(NetStandardDropped))]
-    public void APackageTheNetStandardDropNames_TargetsOnlyNet8AndNet10(string package)
+    public void APackageTheNetStandardDropNames_TargetsOnlyNet10AndNet11(string package)
     {
         Assert.Contains("`" + package + "`", Section(Release(), "### Removed"), StringComparison.Ordinal);
-        Assert.Equal(new[] { "net10.0", "net8.0" }, TargetFrameworks(package));
+        Assert.Equal(new[] { "net10.0", "net11.0" }, TargetFrameworks(package));
     }
 
     public static TheoryData<string> NetStandardDropped()

@@ -191,7 +191,7 @@ namespace MyApp.Orders
     {
         var text = ModuleInitText(SingleValidatorSource);
 
-        // Every consumer is net8.0+, so the initializer is emitted unconditionally.
+        // Every consumer is net10.0+, so the initializer is emitted unconditionally.
         Assert.DoesNotContain("#if", text);
         Assert.Contains("[global::System.Runtime.CompilerServices.ModuleInitializer]", text);
 

@@ -4,7 +4,7 @@ AOT-safe, source-generated CQRS/mediator for .NET, published to NuGet as twelve 
 discovery and dispatch wiring happen at compile time in a Roslyn incremental generator: no runtime
 reflection, no assembly scanning. A static project site lives in `site/` (GitHub Pages).
 
-## Commands (verified on .NET SDK 10.0.1xx; there is no `global.json`)
+## Commands (verified on .NET SDK 11.0.1xx; there is no `global.json`)
 
 ```bash
 dotnet build SkathIO.Rogue.sln -c Release          # ~1 min; zero warnings or it fails
@@ -22,7 +22,7 @@ dotnet test tests/SkathIO.Rogue.Generator.Tests -c Release   # one project
   them; without `clang` that step skips locally and fails in CI.
 - AOT check (as CI runs it; needs `clang` and `zlib1g-dev`):
   `dotnet publish samples/SkathIO.Rogue.Aot.Sample/SkathIO.Rogue.Aot.Sample.csproj -c Release -r linux-x64`
-  then run `samples/SkathIO.Rogue.Aot.Sample/bin/Release/net10.0/linux-x64/publish/SkathIO.Rogue.Aot.Sample`.
+  then run `samples/SkathIO.Rogue.Aot.Sample/bin/Release/net11.0/linux-x64/publish/SkathIO.Rogue.Aot.Sample`.
   CI does the same for the jobs and messaging sample,
   `samples/SkathIO.Rogue.Jobs.Messaging.Aot.Sample/SkathIO.Rogue.Jobs.Messaging.Aot.Sample.csproj`,
   and runs its binary.
@@ -40,7 +40,9 @@ dotnet test tests/SkathIO.Rogue.Generator.Tests -c Release   # one project
 ## Layout
 
 - `src/SkathIO.Rogue.Abstractions`: contracts only (`IQuery`, `ICommand`, handlers, `Unit`).
-  Targets `net8.0;net10.0`, like every runtime package (netstandard2.0 was dropped in 2.0.0).
+  Targets `net10.0;net11.0`, like every runtime package (net8.0 was dropped after .NET 8 left
+  support; netstandard2.0 was dropped in 2.0.0). CI builds with the .NET 11 SDK and also installs
+  .NET 10 to run the `net10.0` tests and the benchmarks.
 - `src/SkathIO.Rogue`: runtime (`RogueDispatcher`, `PipelineExecutor`, publishers, `AddRogue`).
   The generators and the migration analyzer stay on `netstandard2.0`, because the compiler loads
   analyzers only from that target.

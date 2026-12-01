@@ -1,8 +1,8 @@
 # API reference
 
 The authoritative public surface is tracked per package in `PublicAPI.Shipped.txt` (enforced by the
-`public-api` CI gate). This page is a human-readable map of it. Every package targets `net8.0` and
-`net10.0` and exposes the same surface on both.
+`public-api` CI gate). This page is a human-readable map of it. Every package targets `net10.0` and
+`net11.0` and exposes the same surface on both.
 
 ## Packages
 

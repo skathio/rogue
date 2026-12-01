@@ -441,14 +441,14 @@ namespace App
     }
 
     [Fact]
-    public void Package_TargetsNet8AndNet10Only()
+    public void Package_TargetsNet10AndNet11Only()
     {
         string project = File.ReadAllText(PackageFile(PackageName + ".csproj"));
         Match tfms = Regex.Match(project, @"<TargetFrameworks?>([^<]*)</TargetFrameworks?>");
 
         Assert.True(tfms.Success, "The package project declares no target framework.");
         string[] targets = tfms.Groups[1].Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(new[] { "net10.0", "net8.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
+        Assert.Equal(new[] { "net10.0", "net11.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
     }
 
     [Theory]

@@ -314,9 +314,9 @@ See the [migration guide](docs/migration-guide.md) and the [before/after sample]
 
 ## Requirements
 
-- **.NET 8.0+** (every runtime package targets `net8.0` and `net10.0`)
+- **.NET 10.0+** (every runtime package targets `net10.0` and `net11.0`)
 - **C# 10+** (source generator produces modern C#)
-- Supports **Native AOT** on .NET 8+
+- Supports **Native AOT** on .NET 10+
 
 ---
 

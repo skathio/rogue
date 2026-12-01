@@ -15,7 +15,7 @@ namespace SkathIO.Rogue.Generator.Tests;
 /// Holds the outbox and inbox to their rules on both database stores. A bus publish takes the caller's own
 /// database transaction (Npgsql on Postgres, SqlClient on SQL Server), in a package built on the jobs store
 /// and the messaging core, so the message is a row the jobs store keeps and a job relays. That package keeps
-/// the project's conventions: net8.0 and net10.0 only, central package pins, no MediatR, no reflection, a
+/// the project's conventions: net10.0 and net11.0 only, central package pins, no MediatR, no reflection, a
 /// tracked and documented public API and a license-checked restore graph. Rolling back the caller's
 /// transaction publishing nothing, and a duplicate delivery running its handler once, are proved by container
 /// tests on each store that skip without Docker and run in CI, because only a real database shows them. The
@@ -83,14 +83,14 @@ public sealed class MessagingOutboxInboxRulesTests
     [Theory]
     [InlineData("Postgres")]
     [InlineData("SqlServer")]
-    public void OutboxPackage_IsPackable_TargetsNet8AndNet10Only_PinsNoVersion_AndReferencesNoMediatR(string store)
+    public void OutboxPackage_IsPackable_TargetsNet10AndNet11Only_PinsNoVersion_AndReferencesNoMediatR(string store)
     {
         foreach (string package in OutboxPackages(store))
         {
             string project = RepoFiles.Read(ProjectPath(package));
 
             Assert.Matches(@"<IsPackable>\s*true\s*</IsPackable>", project);
-            Assert.Matches(@"<TargetFrameworks>\s*(net8\.0;net10\.0|net10\.0;net8\.0)\s*</TargetFrameworks>", project);
+            Assert.Matches(@"<TargetFrameworks>\s*(net10\.0;net11\.0|net11\.0;net10\.0)\s*</TargetFrameworks>", project);
             Assert.DoesNotMatch(@"<PackageReference\b[^>]*\bVersion\s*=", project);
             Assert.DoesNotMatch(@"Include=""(MediatR|Mediator\.)", project);
             Assert.Contains(ProjectPath(package).Replace('/', '\\'), RepoFiles.Read("SkathIO.Rogue.sln"), StringComparison.Ordinal);

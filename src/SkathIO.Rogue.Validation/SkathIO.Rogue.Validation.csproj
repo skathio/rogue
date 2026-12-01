@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <PackageId>SkathIO.Rogue.Validation</PackageId>
     <Description>Source-generated request validation for SkathIO.Rogue: rule attributes, a static Rules hook and DI-resolved async rules, checked inside the generated dispatch with no reflection.</Description>

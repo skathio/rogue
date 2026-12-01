@@ -7,7 +7,7 @@
     "CQRS mediator",
     "Background jobs",
     "Messaging",
-    ".NET 8 & 10"
+    ".NET 10 & 11"
   ],
   "colour": "#a78bfa",
   "image": "site/mark.svg",

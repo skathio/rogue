@@ -9,7 +9,7 @@ using Xunit;
 namespace SkathIO.Rogue.Generator.Tests;
 
 /// <summary>
-/// The Postgres job store ships as its own package: packable, on net8.0 and net10.0 only, with Npgsql
+/// The Postgres job store ships as its own package: packable, on net10.0 and net11.0 only, with Npgsql
 /// pinned centrally, every package in its restore graph allow-listed with its license, and listed by
 /// the license check; it uses no reflection and keeps its public API tracked. Its integration tests run
 /// the shared store contract against a Postgres container from Testcontainers, which never reaches a
@@ -30,13 +30,13 @@ public sealed class JobsPostgresRulesTests
     }
 
     [Fact]
-    public void PostgresPackage_TargetsNet8AndNet10Only()
+    public void PostgresPackage_TargetsNet10AndNet11Only()
     {
         Match frameworks = Regex.Match(ReadPackage(), @"<TargetFrameworks?>\s*(?<list>[^<]*)</TargetFrameworks?>");
 
         Assert.True(frameworks.Success, "The project names no target framework.");
         string[] targets = frameworks.Groups["list"].Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(new[] { "net10.0", "net8.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
+        Assert.Equal(new[] { "net10.0", "net11.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
     }
 
     [Fact]

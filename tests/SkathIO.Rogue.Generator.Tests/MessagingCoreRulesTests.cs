@@ -357,11 +357,11 @@ namespace Msg
     }
 
     [Fact]
-    public void Package_TargetsNet8AndNet10Only_AndIsInTheSolution()
+    public void Package_TargetsNet10AndNet11Only_AndIsInTheSolution()
     {
         string project = RepoFiles.Read(ProjectPath);
 
-        Assert.Matches(@"<TargetFrameworks>\s*(net8\.0;net10\.0|net10\.0;net8\.0)\s*</TargetFrameworks>", project);
+        Assert.Matches(@"<TargetFrameworks>\s*(net10\.0;net11\.0|net11\.0;net10\.0)\s*</TargetFrameworks>", project);
         Assert.Contains(ProjectPath.Replace('/', '\\'), RepoFiles.Read("SkathIO.Rogue.sln"), StringComparison.Ordinal);
         Assert.DoesNotMatch(@"Include=""(MediatR|Mediator\.)", project);
     }

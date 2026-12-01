@@ -8,7 +8,7 @@
 //   pages-site.yml with a 'main' fallback for the release path; released and prebuilt are as before;
 // - the repo's conventions hold: every hashira ref at @v3, the same pre-build command in ci.yml,
 //   publish.yml and site.yml, no github.workflow_ref guard, no coverage_artifact_name, and
-//   ci.yml's docs job as it is on main.
+//   ci.yml's docs job as it is on main apart from its SDK, which follows site.yml's.
 //
 // The workflows are read as text, by indentation, and also parsed with PyYAML when python3 has
 // it. hashira's `cli.js --check` runs from HASHIRA_DIR when set, else a clone of the v3 tag.
@@ -199,8 +199,8 @@ describe('publish.yml\'s site-check builds with pages-build.yml', () => {
     assert.equal(withValue(siteCheck(), 'deploy'), undefined)
   })
 
-  test('it keeps .NET 10.0.x and the pre-build command', () => {
-    assert.equal(withValue(siteCheck(), 'dotnet_version'), '10.0.x')
+  test('it keeps .NET 11.0.x and the pre-build command', () => {
+    assert.equal(withValue(siteCheck(), 'dotnet_version'), '11.0.x')
     assert.equal(withValue(siteCheck(), 'docs_pre_build_command'), PRE_BUILD)
   })
 
@@ -329,7 +329,12 @@ describe('the workflows keep the repo conventions', () => {
     assert.ok(linesOf(SITE_YML).some((l) => /^permissions:\s*\{\s*\}\s*$/.test(l)), 'site.yml has no top-level permissions: {}')
   })
 
-  test('ci.yml\'s docs job is as it is on main', (t) => {
+  // The .NET SDK line is the one part allowed to differ: it follows site.yml's dotnet_version, so the
+  // docs job builds with the SDK the deploy uses.
+  const sdkLine = /^(\s*dotnet-version:\s*).*$/
+  const withoutSdk = (block) => block.map((l) => l.replace(sdkLine, '$1<sdk>'))
+
+  test('ci.yml\'s docs job is as it is on main, apart from its SDK', (t) => {
     const show = spawnSync('git', ['show', `main:${CI_YML}`], { cwd: root, encoding: 'utf8' })
     if (show.status !== 0) {
       t.skip('no local main branch to compare with (a shallow checkout)')
@@ -338,7 +343,13 @@ describe('the workflows keep the repo conventions', () => {
     const lines = show.stdout.split('\n')
     const start = lines.findIndex((l) => /^ {2}docs:/.test(l))
     assert.ok(start >= 0, 'main\'s ci.yml has no docs job')
-    assert.deepEqual(jobs(CI_YML).docs, blockAt(lines, start))
+    assert.deepEqual(withoutSdk(jobs(CI_YML).docs), withoutSdk(blockAt(lines, start)))
+  })
+
+  test('ci.yml\'s docs job installs the SDK site.yml builds the docs with', () => {
+    const sdk = jobs(CI_YML).docs.map((l) => l.match(/^\s*dotnet-version:\s*'?([^'\s]+)'?\s*$/)).find(Boolean)
+    assert.ok(sdk, 'ci.yml\'s docs job sets no dotnet-version')
+    assert.equal(sdk[1], withValue(siteCaller(), 'dotnet_version'))
   })
 
   test('the three workflows parse as YAML', (t) => {

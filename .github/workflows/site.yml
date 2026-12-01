@@ -67,6 +67,6 @@ jobs:
       # the tag. A hand run builds.
       prebuilt: ${{ inputs.released }}
       artifact_name: github-pages
-      dotnet_version: '10.0.x'
+      dotnet_version: '11.0.x'
       # Trusted input, written here and never from PR or event text.
       docs_pre_build_command: bash tools/docs-api/pre-build.sh

@@ -91,8 +91,9 @@ comparison-only dependency; it is not a runtime dependency of any shipped packag
 
 ## Supported target frameworks
 
-Runtime packages target `net8.0` and `net10.0` only. `netstandard2.0` was dropped in 2.0.0, so .NET
-Framework and netstandard2.0 libraries can no longer reference them; stay on 1.x for those. The
+Runtime packages target `net10.0` and `net11.0` only. `net8.0` was dropped after .NET 8 left support
+(November 2026); stay on 2.x for it. `netstandard2.0` was dropped in 2.0.0, so .NET Framework and
+netstandard2.0 libraries can no longer reference them; stay on 1.x for those. The
 source generators and the migration analyzer still target `netstandard2.0`, because the compiler
 loads analyzers only from that target.
 

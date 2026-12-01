@@ -9,7 +9,7 @@ using Xunit;
 namespace SkathIO.Rogue.Generator.Tests;
 
 /// <summary>
-/// The SQL Server job store ships as its own package: packable, on net8.0 and net10.0 only, AOT-checked,
+/// The SQL Server job store ships as its own package: packable, on net10.0 and net11.0 only, AOT-checked,
 /// with Microsoft.Data.SqlClient pinned centrally, every package of the SqlClient tree allow-listed with
 /// its license, and listed by the license check. It claims batches under READPAST and UPDLOCK, bulk
 /// enqueues through SqlBulkCopy or a table-valued parameter, keeps a filtered unique index and takes
@@ -33,13 +33,13 @@ public sealed class JobsSqlServerRulesTests
     }
 
     [Fact]
-    public void SqlServerPackage_TargetsNet8AndNet10Only()
+    public void SqlServerPackage_TargetsNet10AndNet11Only()
     {
         Match frameworks = Regex.Match(ReadPackage(), @"<TargetFrameworks?>\s*(?<list>[^<]*)</TargetFrameworks?>");
 
         Assert.True(frameworks.Success, "The project names no target framework.");
         string[] targets = frameworks.Groups["list"].Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(new[] { "net10.0", "net8.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
+        Assert.Equal(new[] { "net10.0", "net11.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
     }
 
     [Fact]

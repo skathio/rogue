@@ -38,7 +38,11 @@ jobs:
       security-events: write
     with:
       project_path: 'SkathIO.Rogue.sln'
-      dotnet_version: '10.0.x'
+      # Both SDKs: the runtime packages ship net10.0 and net11.0 builds, and their test projects
+      # target both, so `dotnet test` runs each build on its own runtime. The .NET 11 SDK builds.
+      dotnet_version: |
+        10.0.x
+        11.0.x
 
   aot-publish:
     name: AOT publish
@@ -49,17 +53,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       - name: Install native AOT prerequisites
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
       - name: Publish AOT sample
         run: dotnet publish samples/SkathIO.Rogue.Aot.Sample/SkathIO.Rogue.Aot.Sample.csproj -c Release -r linux-x64
       - name: Run AOT binary
-        run: ./samples/SkathIO.Rogue.Aot.Sample/bin/Release/net10.0/linux-x64/publish/SkathIO.Rogue.Aot.Sample
+        run: ./samples/SkathIO.Rogue.Aot.Sample/bin/Release/net11.0/linux-x64/publish/SkathIO.Rogue.Aot.Sample
       - name: Publish jobs and messaging AOT sample
         run: dotnet publish samples/SkathIO.Rogue.Jobs.Messaging.Aot.Sample/SkathIO.Rogue.Jobs.Messaging.Aot.Sample.csproj -c Release -r linux-x64
       - name: Run jobs and messaging AOT binary
-        run: ./samples/SkathIO.Rogue.Jobs.Messaging.Aot.Sample/bin/Release/net10.0/linux-x64/publish/SkathIO.Rogue.Jobs.Messaging.Aot.Sample
+        run: ./samples/SkathIO.Rogue.Jobs.Messaging.Aot.Sample/bin/Release/net11.0/linux-x64/publish/SkathIO.Rogue.Jobs.Messaging.Aot.Sample
 
   # Packs the twelve packages into a local feed and runs the separate consumer solution
   # (tests/consumer), which restores them by package reference as an app would. The `ci` job tests
@@ -73,7 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       # run.sh publishes the two AOT samples natively from the packed packages (tests/consumer/aot.sh).
       - name: Install native AOT prerequisites
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
@@ -98,7 +102,7 @@ jobs:
           node-version: '24'
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       - uses: skathio/hashira/.github/actions/docs-build@v3 # moving major tag: new v3.x releases apply with no PR
         with:
           # Trusted input: the same command as site.yml's docs_pre_build_command; keep them equal.
@@ -115,7 +119,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs: the .NET 11 SDK builds, and the bench runs on the .NET 10 runtime (see its csproj).
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Benchmark smoke run
         run: dotnet run --project bench/SkathIO.Rogue.Benchmarks/SkathIO.Rogue.Benchmarks.csproj -c Release -- --filter '*NoBehavior*' --job short --exporters json
       - name: Check allocation threshold
@@ -164,7 +171,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs: the .NET 11 SDK builds, and the bench runs on the .NET 10 runtime (see its csproj).
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Jobs benchmark smoke run (Rogue against Hangfire.InMemory)
         run: dotnet run --project bench/SkathIO.Rogue.Benchmarks.Jobs/SkathIO.Rogue.Benchmarks.Jobs.csproj -c Release -- --filter '*InMemoryJobsBenchmarks*' --job short --exporters json
       - name: Check Rogue's allocation per job
@@ -202,7 +212,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs: the .NET 11 SDK builds, and the bench runs on the .NET 10 runtime (see its csproj).
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Validation benchmark smoke run (Rogue against FluentValidation and MediatR)
         run: dotnet run --project bench/SkathIO.Rogue.Benchmarks.Validation/SkathIO.Rogue.Benchmarks.Validation.csproj -c Release -- --filter '*ValidationBenchmarks*' --job short --exporters json
       - name: Check Rogue's allocation per validation
@@ -237,7 +250,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       - name: Restore
         run: dotnet restore SkathIO.Rogue.sln
       - name: Check BinaryFormatter (NFR-SEC-3)
@@ -306,38 +319,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       - name: Build (enforces PublicApiAnalyzers)
         run: dotnet build SkathIO.Rogue.sln -c Release
-
-  # The runtime packages ship net8.0 and net10.0 builds, and the `ci` job tests only net10.0. This
-  # job installs the .NET 8 runtime next to the .NET 10 SDK and runs the runtime packages' tests
-  # under net8.0. RogueTestNet8=true makes those test projects build for net8.0 as well; without it
-  # they build net10.0 alone, so the jobs that install only .NET 10 are unchanged.
-  net8-tests:
-    name: .NET 8 tests
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
-      - name: Test the runtime packages under net8.0
-        run: |
-          # Some tests read every project's restore graph, so restore the whole solution first.
-          dotnet restore SkathIO.Rogue.sln -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.UnitTests/SkathIO.Rogue.UnitTests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Integration.Tests/SkathIO.Rogue.Integration.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Behaviors.Tests/SkathIO.Rogue.Behaviors.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.DiResolution.Tests/SkathIO.Rogue.DiResolution.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.MediatR.Tests/SkathIO.Rogue.MediatR.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Jobs.Tests/SkathIO.Rogue.Jobs.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Jobs.Postgres.Tests/SkathIO.Rogue.Jobs.Postgres.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Jobs.SqlServer.Tests/SkathIO.Rogue.Jobs.SqlServer.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Messaging.Tests/SkathIO.Rogue.Messaging.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Messaging.RabbitMQ.Tests/SkathIO.Rogue.Messaging.RabbitMQ.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true
-          dotnet test tests/SkathIO.Rogue.Messaging.Outbox.Tests/SkathIO.Rogue.Messaging.Outbox.Tests.csproj -c Release -f net8.0 -p:RogueTestNet8=true

@@ -9,12 +9,12 @@ using Xunit;
 namespace SkathIO.Rogue.Generator.Tests;
 
 /// <summary>
-/// Holds the 2.0.0 baseline: every runtime package targets net8.0;net10.0 only, the generators stay
+/// Holds the runtime baseline: every runtime package targets net10.0;net11.0 only, the generators stay
 /// on netstandard2.0 because Roslyn loads analyzers only from netstandard2.0, and nothing that existed
 /// only to serve netstandard2.0 (polyfills, conditional branches, the per-TFM PublicAPI split) is left.
 /// </summary>
 [Collection(RealDiDispatchCollection.Name)]
-public sealed class Net8BaselineTests
+public sealed class RuntimeBaselineTests
 {
     private static readonly string[] _runtimePackages =
     {
@@ -56,10 +56,10 @@ public sealed class Net8BaselineTests
 
     [Theory]
     [MemberData(nameof(RuntimePackages))]
-    public void RuntimePackage_TargetsNet8AndNet10Only(string project)
+    public void RuntimePackage_TargetsNet10AndNet11Only(string project)
     {
         string[] tfms = TargetFrameworks(project);
-        Assert.Equal(new[] { "net10.0", "net8.0" }, tfms.OrderBy(static t => t, StringComparer.Ordinal).ToArray());
+        Assert.Equal(new[] { "net10.0", "net11.0" }, tfms.OrderBy(static t => t, StringComparer.Ordinal).ToArray());
     }
 
     [Theory]
@@ -117,7 +117,7 @@ public sealed class Net8BaselineTests
     public void Generator_EmitsNoNetStandardBranches(string project)
     {
         // A directive inside a string literal is code the generator writes into the consumer's
-        // compilation; every consumer is now net8.0 or later, so such a branch is dead.
+        // compilation; every consumer is now net10.0 or later, so such a branch is dead.
         var emitted = new Regex("\"[^\"\\n]*#\\s*(if|elif)[^\"\\n]*NETSTANDARD2_0", RegexOptions.CultureInvariant);
         string[] offenders = SourceFiles(project, "*.cs")
             .Where(f => emitted.IsMatch(File.ReadAllText(f)))
