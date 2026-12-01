@@ -99,7 +99,7 @@ public sealed class Release300RulesTests
     public void EveryPackableProject_TargetsWhatTheNotesSay()
     {
         string[] wrong = RepoFiles.PackableProjects()
-            .Select(static p => (Project: Path.GetFileName(p), Targets: Targets(File.ReadAllText(p))))
+            .Select(static p => (Project: Path.GetFileName(p), Targets: Targets(RepoFiles.Read(p))))
             .Where(static p => !p.Targets.SequenceEqual(new[] { "net10.0", "net11.0" }))
             .Select(static p => p.Project + ": " + string.Join(";", p.Targets))
             .ToArray();

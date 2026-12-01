@@ -43,7 +43,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);f
 <h1>Ro<i>gue</i>: commands, jobs and messages. No reflection, no license fee.</h1>
 <p class=lede>A source-generated mediator, background jobs and a message bus for .NET. One Roslyn generator writes the dispatch and the serialization at compile time, so there is no assembly scan and no runtime reflection, it runs under Native AOT, and it meets or beats MediatR, Hangfire and FluentValidation in every benchmark we measure.</p>
 <div class=stats>
-<div class=stat><b>~18.5×</b><span>faster cold start than MediatR: no assembly scan at startup</span></div>
+<div class=stat><b>~18.6×</b><span>faster cold start than MediatR: no assembly scan at startup</span></div>
 <div class=stat><b>8–17×</b><span>faster than Hangfire.InMemory at 100,000 jobs, with 22–34× less allocated</span></div>
 <div class=stat><b>2×</b><span>faster than Hangfire.SqlServer on 1,000 jobs, with 7× less allocated</span></div>
 <div class=stat><b>~80×</b><span>faster validation than FluentValidation, with 0 B allocated</span></div>
@@ -120,7 +120,7 @@ builder.Services.<span class=k>AddRogueMessaging</span>(o =&gt;
 <p class=sub>There is no measured head-to-head scenario where MediatR beats Rogue, on time or on allocation. If a change ever makes Rogue lose one, the loss is published in the same plain terms.</p>
 <h3>Mediator: Rogue vs MediatR 12.5</h3>
 <div class=scroll><table><tr><th>Scenario</th><th>Rogue</th><th>MediatR</th><th>Rogue wins by</th></tr>
-<tr><td>Cold start (first dispatch, DI build included)</td><td class=r>22.44 µs · 26.03 KB</td><td>416.15 µs · 614.77 KB</td><td class=x>18.5× faster</td></tr>
+<tr><td>Cold start (first dispatch, DI build included)</td><td class=r>22.44 µs · 26.03 KB</td><td>416.15 µs · 614.77 KB</td><td class=x>18.6× faster</td></tr>
 <tr><td><code>Send</code>, no behaviors (<code>ISender</code>)</td><td class=r>86.11 ns · 48 B</td><td>105.58 ns · 216 B</td><td class=x>4.5× less allocated</td></tr>
 <tr><td>Untyped <code>Send(object)</code></td><td class=r>79.44 ns · 48 B</td><td>128.28 ns · 288 B</td><td class=x>1.6× faster</td></tr>
 <tr><td>Publish to 2 handlers</td><td class=r>122.6 ns · 112 B</td><td>195.7 ns · 440 B</td><td class=x>1.6× faster</td></tr>

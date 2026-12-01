@@ -10,7 +10,7 @@ validation suites on .NET 11 for 3.0.0). The headline finding: **Rogue meets or
 beats MediatR on every currently-measured head-to-head scenario** — single-handler `Send` (both the
 mean and the generated concrete fast path), the untyped object path, notification fan-out at
 N = 2 / 5 / 20, a 10-item stream (410.1 ns / 336 B against 689.7 ns / 592 B), and (new in 1.1.0) validated `Send` with a real `FluentValidation` behavior on both
-sides — on both wall-clock and allocated bytes, plus a structural **~18.5× cold-start** lead (no
+sides — on both wall-clock and allocated bytes, plus a structural **~18.6× cold-start** lead (no
 runtime assembly scan; the 2.0.0 run on .NET 10 measured ~20.7×). The portable `ISender.Send<T>` interface path allocates **48 B** (one
 `ValueTask<T>` box by design — see [Allocation profile](#allocation-profile)); the generated concrete
 path adds **0 B** of its own.

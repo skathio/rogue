@@ -19,7 +19,8 @@ from committed BenchmarkDotNet runs; the raw per-class artifacts live under `ben
 - **Raw artifacts:** `bench/results/2026-12-01-415dfab/`, the 3.0.0 baseline: a full (non-ShortRun)
   run of every class in `bench/SkathIO.Rogue.Benchmarks` and `bench/SkathIO.Rogue.Benchmarks.Validation`
   at commit `415dfab`, on .NET 11. The 2.0.0 baseline, the same suites on .NET 10
-  (`2026-11-22-696836e/`, with the stream benchmark rerun in `2026-11-22-ed39edf/`), and earlier
+  (`bench/results/2026-11-22-696836e/`, with the stream benchmark rerun in
+  `bench/results/2026-11-22-ed39edf/`), and earlier
   baselines (`2026-07-13-1bb0b86`, `2026-06-19-cb81a30`, `2026-06-20-a734d6f`, etc.) are retained
   for history. For the jobs benchmarks, see [Jobs and validation](#jobs-and-validation) below.
 - **Reproduce:**
@@ -51,7 +52,7 @@ Mean wall-clock and allocated bytes per operation. Lower is better. **Bold** mar
 |---|----------|-------|---------|---------|
 | 1 | NoBehavior `Send` (typed, 0 behaviors), `ISender` path | **86.11 ns** / **48 B** | 105.58 ns / 216 B | Rogue faster + fewer B |
 | 1c | NoBehavior, generated concrete path (`SendPingRequest`) | **31.66 ns** / 48 B | n/a | Rogue-only fast lane |
-| 2 | Cold-start (first dispatch incl. DI build) | **22.44 µs** / **26.03 KB** | 416.15 µs / 614.77 KB | **Rogue ~18.5×** (no runtime scan) |
+| 2 | Cold-start (first dispatch incl. DI build) | **22.44 µs** / **26.03 KB** | 416.15 µs / 614.77 KB | **Rogue ~18.6×** (no runtime scan) |
 | 3 | Object-path (untyped `Send(object)`, 1 handler) | **79.44 ns** / **48 B** | 128.28 ns / 288 B | Rogue faster + fewer B |
 | 3b | Object-path at 25 handler types | 75.65 ns / 48 B | n/a | O(1) scaling (1 vs 25 within noise) |
 | 4 | Publish — 2 event handlers | **122.6 ns** / **112 B** | 195.7 ns / 440 B | Rogue faster + fewer B |
@@ -60,13 +61,13 @@ Mean wall-clock and allocated bytes per operation. Lower is better. **Bold** mar
 | 7 | CreateStream (10 items, enumerated) | **410.1 ns** / **336 B** | 689.7 ns / 592 B | Rogue faster + fewer B |
 | 8 | Validated `Send` (real `FluentValidation` rule, valid payload, steady-state) | **485.5 ns** / **1.11 KB** | 517.5 ns / 1.26 KB | Rogue faster + fewer B |
 
-As ratios of MediatR's figure to Rogue's: cold start ~18.5× faster with 24× less allocated; typed
+As ratios of MediatR's figure to Rogue's: cold start ~18.6× faster with 24× less allocated; typed
 `Send` 1.2× faster with 4.5× less allocated (216 B against 48 B); untyped `Send` 1.6× faster; publish
 to 2 handlers 1.6× faster, to 5 handlers 1.6× faster, and to 20 handlers 1.4× faster with 4.4× less
 allocated; a 10-item stream 1.7× faster with 1.8× less allocated.
 
 Across the currently-measured head-to-head scenarios, Rogue meets or beats MediatR on **both** wall-clock
-and allocation, plus the structural ~18.5× cold-start lead. The 2.0.0 run on .NET 10 measured that
+and allocation, plus the structural ~18.6× cold-start lead. The 2.0.0 run on .NET 10 measured that
 lead as ~20.7× (20.02 µs against 414.24 µs). On .NET 11 the MediatR side allocates slightly less
 than on .NET 10 (216 B against 224 B for a typed `Send`); Rogue's allocations are unchanged apart
 from the behavior chain (832 B against 872 B).
@@ -180,7 +181,9 @@ At 100,000 jobs Hangfire.InMemory took 4.76 s and allocated 3.60 GB. Rogue took 
 and allocated 107 to 167 MB: 8 to 17 times faster, with 22 to 34 times less allocated. One `Enqueue`
 per job is now Rogue's fastest path in memory, 16 to 18 times faster than Hangfire.InMemory at every
 size (2.9 µs against 47.0 to 52.0 µs per job). In the 2026-11-21 run, on .NET 10 and before the
-wake-up fix described below, it was the slowest of the three. `EnqueueMany` with a scope per batch still allocates least,
+wake-up fix described below, it was the slowest of the three. Per job, Rogue with `EnqueueMany` and
+a scope per batch is 13× faster than Hangfire.InMemory at 1,000 jobs (3.6 µs against 47.0 µs),
+13.8× faster at 10,000 and 9.6× faster at 100,000. `EnqueueMany` with a scope per batch still allocates least,
 34× less than Hangfire.InMemory (1.1 KB against 37.7 KB). The 100,000-job `EnqueueMany` rows have
 wide error bands (ShortRun).
 
@@ -196,7 +199,7 @@ wide error bands (ShortRun).
 On this laptop both frameworks are bound by the disk: every committed transaction waits for the
 spinning disk, so these times say more about how many commits each framework makes per job than
 about its own CPU cost. Rogue finishes in about half Hangfire's time: with `EnqueueMany` and a scope per batch it is
-2.0× faster (1.44 min against 2.92 min) and allocates 7× less (18.7 MB against 136.0 MB). Bulk enqueue helps
+2× faster (1.44 min against 2.92 min) and allocates 7× less (18.7 MB against 136.0 MB). Bulk enqueue helps
 less than in memory because, at this size, each job's claim and completion still wait on the disk.
 Expect much shorter times on an SSD or a server, and do not read 80 to 100 ms per job as Rogue's cost on
 real hardware. The error bands are wide (ShortRun, 3 iterations of minutes each). Allocation counts
@@ -226,7 +229,7 @@ generated method and by FluentValidation 12's `Validate`:
 | Scenario | FluentValidation | SkathIO.Rogue.Validation | Verdict |
 |----------|-----------------:|-------------------------:|---------|
 | Valid order | 2,578 ns / 4,064 B | **32.0 ns** / **0 B** | about 80 times faster, allocates nothing |
-| Order with two broken lines | 5,892 ns / 8,512 B | **306 ns** / **888 B** | about 19 times faster, about a tenth of the allocation |
+| Order with two broken lines | 5,892 ns / 8,512 B | **306 ns** / **888 B** | about 19 times faster, 10 times less allocated |
 
 **Validated `Send`, Rogue against MediatR** (`ValidationBenchmarks`). The same FluentValidation rule
 runs as a pipeline behavior on both sides, on a valid payload:
