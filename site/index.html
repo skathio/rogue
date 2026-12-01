@@ -134,7 +134,7 @@ builder.Services.<span class=k>AddRogueMessaging</span>(o =&gt;
 <tr><td>In memory, 1,000 jobs (per job)</td><td class=r>3.6 µs · 1.1 KB</td><td>47.0 µs · 37.7 KB</td><td class=x>13× faster</td></tr>
 <tr><td>In memory, 10,000 jobs (per job)</td><td class=r>3.8 µs · 1.1 KB</td><td>52.0 µs · 37.7 KB</td><td class=x>13.8× faster</td></tr>
 <tr><td>In memory, 100,000 jobs (per job)</td><td class=r>4.9 µs · 1.1 KB</td><td>47.6 µs · 37.7 KB</td><td class=x>9.6× faster, 34× less allocated</td></tr>
-<tr><td>SQL Server, 1,000 jobs (total)</td><td class=r>1.44 min · 18.7 MB</td><td>2.92 min · 136.0 MB</td><td class=x>2.0× faster, 7× less allocated</td></tr></table></div>
+<tr><td>SQL Server, 1,000 jobs (total)</td><td class=r>1.44 min · 18.7 MB</td><td>2.92 min · 136.0 MB</td><td class=x>2× faster, 7× less allocated</td></tr></table></div>
 <p class=note>Rogue with <code>EnqueueMany</code> and a scope per batch. Bulk enqueue is free in Rogue; in Hangfire it is a Pro feature, so Hangfire enqueues one job at a time. Rogue's one-at-a-time <code>Enqueue</code> wins every row too, and in memory it is faster still: 2.9 µs per job. The SQL Server run sat on a spinning disk, so its times count commits, not CPU.</p>
 <h3>Validation: SkathIO.Rogue.Validation vs FluentValidation 12</h3>
 <div class=scroll><table><tr><th>Order</th><th>Rogue</th><th>FluentValidation</th><th>Rogue wins by</th></tr>
