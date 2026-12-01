@@ -23,7 +23,7 @@ public sealed class PackagingTests
     private const string Hosting = "Microsoft.Extensions.Hosting.Abstractions";
     private const string Logging = "Microsoft.Extensions.Logging.Abstractions";
 
-    private static readonly string[] _targetFrameworks = { "net8.0", "net10.0" };
+    private static readonly string[] _targetFrameworks = { "net10.0", "net11.0" };
 
     // Each package's direct dependencies, the same for both target frameworks.
     private static readonly Dictionary<string, string[]> _dependencies = new Dictionary<string, string[]>(StringComparer.Ordinal)
@@ -64,7 +64,7 @@ public sealed class PackagingTests
 
     [Theory]
     [MemberData(nameof(Packages))]
-    public void EachPackage_ShipsItsLibrary_ForNet8AndNet10Only(string id)
+    public void EachPackage_ShipsItsLibrary_ForNet10AndNet11Only(string id)
     {
         string[] libraries = Entries(id).Where(static e => e.StartsWith("lib/", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray();
 

@@ -24,7 +24,7 @@ namespace SkathIO.Rogue.Generator.Tests;
 /// reflection, expression trees or type-name lookup, and leaves every other request's generated
 /// <c>Send_X</c> exactly as it was. Payloads go through System.Text.Json source generation, and an
 /// analyzer with a code fix reports a job type the <c>JsonSerializerContext</c> does not cover. The
-/// package targets net8.0 and net10.0 only, tracks its public API, brings no package that has not
+/// package targets net10.0 and net11.0 only, tracks its public API, brings no package that has not
 /// passed the human license check, and has its own telemetry. Consumer code is compiled in memory
 /// against the built package, so this file needs no compile-time reference to it.
 /// </summary>
@@ -262,14 +262,14 @@ namespace App
     // ── Package conventions ──────────────────────────────────────────────────────────
 
     [Fact]
-    public void Package_TargetsNet8AndNet10Only()
+    public void Package_TargetsNet10AndNet11Only()
     {
         string project = File.ReadAllText(PackageFile(PackageName + ".csproj"));
         Match tfms = Regex.Match(project, @"<TargetFrameworks?>([^<]*)</TargetFrameworks?>");
 
         Assert.True(tfms.Success, "The package project declares no target framework.");
         string[] targets = tfms.Groups[1].Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(new[] { "net10.0", "net8.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
+        Assert.Equal(new[] { "net10.0", "net11.0" }, targets.OrderBy(static t => t, StringComparer.Ordinal));
     }
 
     [Fact]

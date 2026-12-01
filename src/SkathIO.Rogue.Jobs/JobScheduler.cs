@@ -156,15 +156,8 @@ internal sealed class JobScheduler : IJobScheduler
         _signal.Pulse();
     }
 
-    // Time-ordered ids keep a store's primary-key index append-mostly where the runtime offers them.
-    private static Guid NewId()
-    {
-#if NET9_0_OR_GREATER
-        return Guid.CreateVersion7();
-#else
-        return Guid.NewGuid();
-#endif
-    }
+    // Time-ordered ids keep a store's primary-key index append-mostly.
+    private static Guid NewId() => Guid.CreateVersion7();
 }
 
 /// <summary>When a new job is due (null for when it is stored) and the recurring task it is a run of, if any.</summary>

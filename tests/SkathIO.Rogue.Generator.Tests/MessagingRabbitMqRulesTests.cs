@@ -13,7 +13,7 @@ namespace SkathIO.Rogue.Generator.Tests;
 
 /// <summary>
 /// Holds the SkathIO.Rogue.Messaging.RabbitMQ package to the rules that are fixed before it is built: it is
-/// a transport for the shared messaging core, targets net8.0 and net10.0 only, keeps the project's package,
+/// a transport for the shared messaging core, targets net10.0 and net11.0 only, keeps the project's package,
 /// license, public API and no-reflection conventions, never maps foreign JSON by a CLR type name, and ships
 /// with Testcontainers RabbitMQ tests that never reach the package itself. The broker behaviours (topology,
 /// confirms, prefetch, ack after success, recovery, redelivery then dead-letter) are proved by those container
@@ -33,11 +33,11 @@ public sealed class MessagingRabbitMqRulesTests
     // ── The package and its place in the solution ────────────────────────────────────
 
     [Fact]
-    public void Package_TargetsNet8AndNet10Only_IsPackable_AndIsInTheSolution()
+    public void Package_TargetsNet10AndNet11Only_IsPackable_AndIsInTheSolution()
     {
         string project = RepoFiles.Read(ProjectPath);
 
-        Assert.Matches(@"<TargetFrameworks>\s*(net8\.0;net10\.0|net10\.0;net8\.0)\s*</TargetFrameworks>", project);
+        Assert.Matches(@"<TargetFrameworks>\s*(net10\.0;net11\.0|net11\.0;net10\.0)\s*</TargetFrameworks>", project);
         Assert.Matches(@"<IsPackable>\s*true\s*</IsPackable>", project);
         Assert.Contains(ProjectPath.Replace('/', '\\'), RepoFiles.Read("SkathIO.Rogue.sln"), StringComparison.Ordinal);
     }

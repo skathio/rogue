@@ -62,7 +62,7 @@ public class PingHandler : ICommandHandler<Ping, string>
         var moduleInit = sources.First(s => s.HintName == "RogueModuleInit.g.cs");
         var text = moduleInit.SourceText.ToString();
 
-        // Every consumer is net8.0+, so the initializer is emitted unconditionally.
+        // Every consumer is net10.0+, so the initializer is emitted unconditionally.
         Assert.DoesNotContain("#if", text);
         Assert.Contains("[global::System.Runtime.CompilerServices.ModuleInitializer]", text);
 
@@ -774,7 +774,7 @@ public class StreamLogBehavior<TReq, TRes> : IStreamPipelineBehavior<TReq, TRes>
         // Closed construction of the open stream behavior for this stream request.
         Assert.Contains("StreamLogBehavior<global::Tick, global::System.Int32>", text);
 
-        // Every consumer is net8.0+, so stream registration is not wrapped in a TFM guard.
+        // Every consumer is net10.0+, so stream registration is not wrapped in a TFM guard.
         Assert.DoesNotContain("NETSTANDARD2_0", text);
     }
 

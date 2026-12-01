@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <PackageId>SkathIO.Rogue.Messaging</PackageId>
     <Description>Message bus for SkathIO.Rogue: events and commands travel between services under stable names, are dispatched to Rogue handlers through source-generated code (no reflection), and are retried and dead-lettered by a consumer host over a pluggable transport.</Description>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <PackageId>SkathIO.Rogue.Jobs.SqlServer</PackageId>
     <Description>SQL Server job store for SkathIO.Rogue.Jobs: batched READPAST/UPDLOCK claims, bulk enqueue through a table-valued parameter, adaptive polling that wakes idle workers, migrations under sp_getapplock, and a pruner for finished jobs.</Description>

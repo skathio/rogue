@@ -210,10 +210,10 @@ describe('publish.yml builds the site once, before the tag, and deploys that bui
     assert.ok(!steps.some((s) => usesOf(s) === DOCS_BUILD), `publish.yml still uses ${DOCS_BUILD}`)
   })
 
-  test('a build-only call builds with site.yml\'s pre-build command and .NET 10.0.x', () => {
+  test('a build-only call builds with site.yml\'s pre-build command and .NET 11.0.x', () => {
     const [, job] = buildOnlyCall()
     assert.equal(norm(pagesInput(job, 'docs_pre_build_command')), norm(withValue(siteCaller(), 'docs_pre_build_command')))
-    assert.equal(pagesInput(job, 'dotnet_version'), '10.0.x')
+    assert.equal(pagesInput(job, 'dotnet_version'), '11.0.x')
   })
 
   test('the job that tags the release (nuget-push) needs the build-only call', () => {

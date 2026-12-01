@@ -184,8 +184,8 @@ describe('site.yml deploys through hashira pages-site.yml@v3', () => {
     assert.ok(siteCaller().length > 0)
   })
 
-  test('it passes dotnet_version 10.0.x', () => {
-    assert.equal(scalar(keyBlock(withOf(siteCaller()), 'dotnet_version')), '10.0.x')
+  test('it passes dotnet_version 11.0.x', () => {
+    assert.equal(scalar(keyBlock(withOf(siteCaller()), 'dotnet_version')), '11.0.x')
   })
 
   test(`its docs_pre_build_command runs ${PRE_BUILD}`, () => {
@@ -247,13 +247,13 @@ describe('ci.yml and publish.yml build the docs with the same pre-build command'
       assert.equal(norm(cmd), norm(sitePreBuild()))
     })
 
-    test(`${file} ${jobId} sets up Node and .NET 10.0.x before docs-build`, () => {
+    test(`${file} ${jobId} sets up Node and .NET 11.0.x before docs-build`, () => {
       const { step, all } = docsBuildStep(file, jobId)
       const before = all.slice(0, all.indexOf(step))
       assert.ok(before.some((s) => (usesOf(s) ?? '').startsWith('actions/setup-node@')), 'no setup-node before docs-build')
       const dotnet = before.find((s) => (usesOf(s) ?? '').startsWith('actions/setup-dotnet@'))
       assert.ok(dotnet, 'no setup-dotnet before docs-build')
-      assert.equal(scalar(keyBlock(withOf(dotnet), 'dotnet-version')), '10.0.x')
+      assert.equal(scalar(keyBlock(withOf(dotnet), 'dotnet-version')), '11.0.x')
     })
 
     test(`${file} ${jobId} no longer installs or runs its own docs toolchain`, () => {

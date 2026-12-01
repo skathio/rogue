@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <PackageId>SkathIO.Rogue.Jobs.Postgres</PackageId>
     <Description>PostgreSQL job store for SkathIO.Rogue.Jobs: enqueue inside your own transaction, bulk enqueue through binary COPY, batched SKIP LOCKED claims, LISTEN/NOTIFY wake-ups with polling as a fallback, and a pruner for finished jobs.</Description>

@@ -145,7 +145,7 @@ jobs:
     with:
       # Long enough for the `production` approval of `publish` to wait up to a week.
       artifact_retention_days: 7
-      dotnet_version: '10.0.x'
+      dotnet_version: '11.0.x'
       # Trusted input: the same command as site.yml's docs_pre_build_command; keep them equal.
       docs_pre_build_command: bash tools/docs-api/pre-build.sh
 
@@ -189,7 +189,7 @@ jobs:
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       # D14 self-checkout (this job's own copy — jobs don't share a
       # filesystem): dotnet-pack-version is an in-repo hashira composite

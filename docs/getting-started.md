@@ -4,7 +4,7 @@ SkathIO.Rogue is an AOT-safe, source-generated CQRS/mediator for .NET. Handlers 
 wired at **compile time** — there is no runtime reflection or assembly scanning, so the whole thing
 works under Native AOT and IL trimming.
 
-Target frameworks: `net8.0`, `net10.0`.
+Target frameworks: `net10.0`, `net11.0`.
 
 ## Install
 
