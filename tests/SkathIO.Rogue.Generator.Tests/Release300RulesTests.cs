@@ -11,8 +11,8 @@ namespace SkathIO.Rogue.Generator.Tests;
 
 /// <summary>
 /// The 3.0.0 release notes and its readiness. 3.0.0 is a major release because it removes the
-/// net8.0 build. What was under [Unreleased] sits in a dated "## [3.0.0]" section directly below an
-/// empty [Unreleased] and above 2.0.0, with compare links in the Keep a Changelog form. Each
+/// net8.0 build. What was under [Unreleased] sits in a dated "## [3.0.0]" section directly below
+/// [Unreleased] and above 2.0.0, with compare links in the Keep a Changelog form. Each
 /// "old→new" dependency claim names 2.0.0's pin on the left and this branch's pin on the right. The
 /// runtime packages target what the notes say. The newest committed benchmark run is newer than
 /// 2.0.0 and ran on .NET 11.
@@ -46,15 +46,14 @@ public sealed class Release300RulesTests
     // ── Section layout ────────────────────────────────────────────────────────────────
 
     [Fact]
-    public void Unreleased_IsEmpty_And300_IsTheNextRelease_Above200()
+    // [Unreleased] is not checked for content: later changes are written there, as the repo's rules ask.
+    public void The300Section_FollowsUnreleased_AndPrecedes200()
     {
         string[] headings = ReleaseHeadings();
 
         Assert.Equal("## [Unreleased]", headings[0]);
         Assert.Matches(@"^## \[3\.0\.0\] - \d{4}-\d{2}-\d{2}$", headings[1]);
         Assert.StartsWith("## [2.0.0] - ", headings[2], StringComparison.Ordinal);
-        Match unreleased = Regex.Match(Text(), @"(?ms)^## \[Unreleased\]\s*$(?<body>.*?)(?=^## \[)");
-        Assert.True(unreleased.Success && unreleased.Groups["body"].Value.Trim().Length == 0, "[Unreleased] is not empty.");
     }
 
     [Theory]

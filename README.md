@@ -264,7 +264,7 @@ Rogue dispatches via source-generated, DI-resolved methods — no reflection on 
 
 - **0 bytes allocated** on the generated concrete dispatch path (`RogueDispatcher.Send{Request}`) for a behavior-free, synchronously-completing handler; the portable `ISender.Send<T>` path boxes one `ValueTask<T>` by design
 - **Faster than MediatR** on the measured warm paths (single-handler `Send`, notification fan-out at N = 2 / 5 / 20) and ~18.6× faster cold-start — no runtime assembly scan
-- **Background jobs 8 to 17× faster than Hangfire** in memory: at 100,000 jobs, 2.9 to 5.7 µs and 1.1 to 1.7 KB per job against Hangfire.InMemory's 47.6 µs and 37.7 KB; on SQL Server, Rogue finishes 1,000 jobs in about half Hangfire's time
+- **Background jobs 8 to 17× faster than Hangfire** in memory: at 100,000 jobs, 2.9 to 5.7 µs and 1.1 to 1.7 KB per job against Hangfire.InMemory's 47.6 µs and 37.7 KB; on SQL Server, Rogue finishes 1,000 jobs in about half Hangfire's time (ShortRuns; the 100,000-job `EnqueueMany` rows, the low end, have wide error bands)
 - **Generated validation about 80× faster than FluentValidation** on a valid order: 32.0 ns and 0 B against 2,578 ns and 4,064 B
 - **Native AOT compatible** — no dynamic code generation, no `Expression.Compile()`, no `MakeGenericMethod`
 - **`ValueTask`-based** throughout — avoids unnecessary heap allocations vs `Task`

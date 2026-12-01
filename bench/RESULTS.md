@@ -68,9 +68,11 @@ allocated; a 10-item stream 1.7× faster with 1.8× less allocated.
 
 Across the currently-measured head-to-head scenarios, Rogue meets or beats MediatR on **both** wall-clock
 and allocation, plus the structural ~18.6× cold-start lead. The 2.0.0 run on .NET 10 measured that
-lead as ~20.7× (20.02 µs against 414.24 µs). On .NET 11 the MediatR side allocates slightly less
-than on .NET 10 (216 B against 224 B for a typed `Send`); Rogue's allocations are unchanged apart
-from the behavior chain (832 B against 872 B).
+lead as ~20.7× (20.02 µs against 414.24 µs). Most allocations are slightly lower on .NET 11 than on
+.NET 10: a typed `Send` is unchanged for Rogue at 48 B and down from 224 B to 216 B for MediatR, and
+Rogue's behavior chain is down from 872 B to 832 B, its stream from 344 B to 336 B and its validated
+`Send` from 1.13 KB to 1.11 KB. MediatR's cold start is the exception, up from 611.51 KB to
+614.77 KB.
 
 Row 8 (added in 1.1.0) is a head-to-head with a real `FluentValidation` behavior in the
 pipeline on both sides (Rogue's `ValidationBehavior<,>` vs. a hand-rolled MediatR
