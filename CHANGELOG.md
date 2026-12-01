@@ -6,8 +6,15 @@ All notable changes to SkathIO.Rogue are documented here. The format is based on
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-01
+
 ### Changed
 
+- **Breaking:** every runtime package now targets `net10.0` and `net11.0`. The `net8.0` build is
+  gone (see Removed).
+- On `net11.0` the packages no longer list `Microsoft.Extensions.DependencyInjection.Abstractions`,
+  `Microsoft.Extensions.Logging.Abstractions` or `Microsoft.Extensions.Hosting.Abstractions` as
+  dependencies: the .NET 11 shared framework provides them. The `net10.0` build still depends on them.
 - The project page at https://skathio.github.io/rogue/ now uses hashira's site kit: its colours
   come from `_kit/tokens.css`, the theme toggle from `_kit/theme.js`, and its header is the shared
   `<site-nav>` with the same links, in the same order, as the docs header (Mediator · Jobs ·
@@ -23,12 +30,12 @@ All notable changes to SkathIO.Rogue are documented here. The format is based on
 - A release builds and scans the project page and its docs once, before it pushes the packages and
   the tag, and deploys that same build after the approval, when it comes within 7 days. A release
   site deploy that fails is redeployed from the release tag, not from `main`.
-- **Breaking:** every runtime package now targets `net10.0` and `net11.0`. The `net8.0` build is
-  gone (see Removed).
 - Dependencies: `Microsoft.Extensions.*` 10.0.14→11.0.0, Microsoft.Data.SqlClient 7.1.2→8.0.0 (in
   `SkathIO.Rogue.Jobs.SqlServer`), Npgsql 10.0.3→10.0.4, RabbitMQ.Client
   7.2.2→7.3.0. `Microsoft.CodeAnalysis.CSharp` stays at 5.0.0, so the generators still load on
   older .NET SDKs.
+- The benchmark figures in the README, the project page and `docs/benchmarks.md` are now measured on
+  .NET 11, with BenchmarkDotNet 0.16.0-preview.2 (0.15.8 does not run on .NET 11).
 
 ### Removed
 
@@ -537,7 +544,8 @@ commit to reporting any scenario where Rogue is not fastest, honestly and in the
   linked documentation is unreachable. Confirm visibility in GitHub settings before tagging. See
   [docs/governance.md](docs/governance.md#release-readiness).
 
-[Unreleased]: https://github.com/skathio/rogue/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/skathio/rogue/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/skathio/rogue/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/skathio/rogue/compare/v1.2.1...v2.0.0
 [1.2.1]: https://github.com/skathio/rogue/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/skathio/rogue/compare/v1.1.1...v1.2.0
