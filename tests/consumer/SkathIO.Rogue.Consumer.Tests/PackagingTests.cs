@@ -25,7 +25,12 @@ public sealed class PackagingTests
 
     private static readonly string[] _targetFrameworks = { "net10.0", "net11.0" };
 
-    // Each package's direct dependencies, the same for both target frameworks.
+    // The .NET 11 shared framework provides these, so NuGet prunes them from each package's net11.0
+    // dependency group; the net10.0 group keeps them.
+    private static readonly string[] _inNet11SharedFramework = { DependencyInjection, Hosting, Logging };
+
+    // Each package's direct dependencies on net10.0. On net11.0 they are the same minus the packages
+    // the shared framework provides.
     private static readonly Dictionary<string, string[]> _dependencies = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         [Abstractions] = Array.Empty<string>(),
@@ -93,8 +98,12 @@ public sealed class PackagingTests
         Assert.Equal(_targetFrameworks.Order(StringComparer.Ordinal), groups.Select(static g => (string?)g.Attribute("targetFramework") ?? "").Order(StringComparer.Ordinal));
         foreach (XElement group in groups)
         {
+            string framework = (string?)group.Attribute("targetFramework") ?? "";
+            IEnumerable<string> expected = framework == "net11.0"
+                ? _dependencies[id].Except(_inNet11SharedFramework, StringComparer.Ordinal)
+                : _dependencies[id];
             XElement[] dependencies = group.Elements().Where(static e => e.Name.LocalName == "dependency").ToArray();
-            Assert.Equal(_dependencies[id].Order(StringComparer.Ordinal), dependencies.Select(static d => (string)d.Attribute("id")!).Order(StringComparer.Ordinal));
+            Assert.Equal(expected.Order(StringComparer.Ordinal), dependencies.Select(static d => (string)d.Attribute("id")!).Order(StringComparer.Ordinal));
             Assert.All(
                 dependencies.Where(static d => ((string)d.Attribute("id")!).StartsWith(Rogue, StringComparison.Ordinal)),
                 d => Assert.Equal(version, (string?)d.Attribute("version")));
