@@ -243,9 +243,10 @@ describe('CLAUDE.md and the changelog describe the new build', () => {
     assert.match(section, /1280/)
   })
 
-  test('the changelog [Unreleased] section records the landing on the site kit', () => {
-    const unreleased = read('CHANGELOG.md').match(/^## \[Unreleased\]\s*$([\s\S]*?)(?=^## \[)/m)
-    assert.ok(unreleased, 'CHANGELOG.md has no [Unreleased] section followed by a release')
-    assert.match(unreleased[1], /site-nav|site kit|site-kit|_kit/i)
+  // The landing moved onto the site kit in 3.0.0, so its entry is in that release's section.
+  test('the changelog 3.0.0 section records the landing on the site kit', () => {
+    const release = read('CHANGELOG.md').match(/^## \[3\.0\.0\][^\n]*$([\s\S]*?)(?=^## \[)/m)
+    assert.ok(release, 'CHANGELOG.md has no [3.0.0] section followed by a release')
+    assert.match(release[1], /site-nav|site kit|site-kit|_kit/i)
   })
 })

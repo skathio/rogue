@@ -12,7 +12,7 @@ namespace SkathIO.Rogue.Generator.Tests;
 /// <summary>
 /// The 2.0.0 CHANGELOG and the release-readiness checklist. What was under [Unreleased] now sits in
 /// a dated "## [2.0.0]" section, a major bump from the last release, 1.2.1, with an empty
-/// [Unreleased] above it and compare links in the Keep a Changelog form. Every package version,
+/// [Unreleased] above it (3.0.0 now sits between them) and compare links in the Keep a Changelog form. Every package version,
 /// dependency and target-framework claim in the 2.0.0 entry matches what the branch ships:
 /// Directory.Packages.props for packages and each project file for its targets. The public API is
 /// promoted, the newest benchmark run is committed, and the CHANGELOG is committed.
@@ -55,20 +55,22 @@ public sealed class ChangelogReleaseRulesTests
         Assert.True(count == 1, "CHANGELOG.md has " + count + " headings matching " + pattern + ", expected exactly one.");
     }
 
+    // 3.0.0 followed 2.0.0, so 2.0.0 is the second release below [Unreleased].
     [Fact]
-    public void TheFirstReleaseHeading_IsUnreleased_AndTheNextIs200()
+    public void The200Heading_FollowsUnreleasedAnd300()
     {
         string[] headings = ReleaseHeadings();
 
-        Assert.True(headings.Length >= 3, "CHANGELOG.md has too few release headings.");
+        Assert.True(headings.Length >= 4, "CHANGELOG.md has too few release headings.");
         Assert.Equal("## [Unreleased]", headings[0]);
-        Assert.StartsWith("## [2.0.0] - ", headings[1], StringComparison.Ordinal);
+        Assert.StartsWith("## [3.0.0] - ", headings[1], StringComparison.Ordinal);
+        Assert.StartsWith("## [2.0.0] - ", headings[2], StringComparison.Ordinal);
     }
 
     [Fact]
     public void TheReleaseBelow200_IsTheLastRelease121()
     {
-        Assert.StartsWith("## [1.2.1] - ", ReleaseHeadings()[2], StringComparison.Ordinal);
+        Assert.StartsWith("## [1.2.1] - ", ReleaseHeadings()[3], StringComparison.Ordinal);
     }
 
     // ── Release date ──────────────────────────────────────────────────────────────────
@@ -96,7 +98,6 @@ public sealed class ChangelogReleaseRulesTests
     // ── Compare links ─────────────────────────────────────────────────────────────────
 
     [Theory]
-    [InlineData("[Unreleased]: " + Repo + "/compare/v2.0.0...HEAD")]
     [InlineData("[2.0.0]: " + Repo + "/compare/v1.2.1...v2.0.0")]
     [InlineData("[1.2.1]: " + Repo + "/compare/v1.2.0...v1.2.1")]
     public void TheCompareLink_IsPresent(string link)

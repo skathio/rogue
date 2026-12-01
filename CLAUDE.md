@@ -42,7 +42,7 @@ dotnet test tests/SkathIO.Rogue.Generator.Tests -c Release   # one project
 - `src/SkathIO.Rogue.Abstractions`: contracts only (`IQuery`, `ICommand`, handlers, `Unit`).
   Targets `net10.0;net11.0`, like every runtime package (net8.0 was dropped after .NET 8 left
   support; netstandard2.0 was dropped in 2.0.0). CI builds with the .NET 11 SDK and also installs
-  .NET 10 to run the `net10.0` tests and the benchmarks.
+  .NET 10 to run the `net10.0` tests; the benchmarks run on .NET 11.
 - `src/SkathIO.Rogue`: runtime (`RogueDispatcher`, `PipelineExecutor`, publishers, `AddRogue`).
   The generators and the migration analyzer stay on `netstandard2.0`, because the compiler loads
   analyzers only from that target.

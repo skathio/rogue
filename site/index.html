@@ -43,10 +43,10 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);f
 <h1>Ro<i>gue</i>: commands, jobs and messages. No reflection, no license fee.</h1>
 <p class=lede>A source-generated mediator, background jobs and a message bus for .NET. One Roslyn generator writes the dispatch and the serialization at compile time, so there is no assembly scan and no runtime reflection, it runs under Native AOT, and it meets or beats MediatR, Hangfire and FluentValidation in every benchmark we measure.</p>
 <div class=stats>
-<div class=stat><b>~20.7×</b><span>faster cold start than MediatR: no assembly scan at startup</span></div>
-<div class=stat><b>9–10×</b><span>faster than Hangfire.InMemory at 100,000 jobs, with 19–34× less allocated</span></div>
-<div class=stat><b>1.9×</b><span>faster than Hangfire.SqlServer on 1,000 jobs, with 7× less allocated</span></div>
-<div class=stat><b>~100×</b><span>faster validation than FluentValidation, with 0 B allocated</span></div>
+<div class=stat><b>~18.6×</b><span>faster cold start than MediatR: no assembly scan at startup</span></div>
+<div class=stat><b>8–17×</b><span>faster than Hangfire.InMemory at 100,000 jobs, with 22–34× less allocated</span></div>
+<div class=stat><b>2×</b><span>faster than Hangfire.SqlServer on 1,000 jobs, with 7× less allocated</span></div>
+<div class=stat><b>~80×</b><span>faster validation than FluentValidation, with 0 B allocated</span></div>
 <div class=stat><b>0 B</b><span>added by dispatch itself on the generated concrete path</span></div>
 <div class=stat><b>MIT</b><span>all 12 packages, now and for good</span></div>
 </div>
@@ -120,27 +120,27 @@ builder.Services.<span class=k>AddRogueMessaging</span>(o =&gt;
 <p class=sub>There is no measured head-to-head scenario where MediatR beats Rogue, on time or on allocation. If a change ever makes Rogue lose one, the loss is published in the same plain terms.</p>
 <h3>Mediator: Rogue vs MediatR 12.5</h3>
 <div class=scroll><table><tr><th>Scenario</th><th>Rogue</th><th>MediatR</th><th>Rogue wins by</th></tr>
-<tr><td>Cold start (first dispatch, DI build included)</td><td class=r>20.02 µs · 26.17 KB</td><td>414.24 µs · 611.51 KB</td><td class=x>20.7× faster</td></tr>
-<tr><td><code>Send</code>, no behaviors (<code>ISender</code>)</td><td class=r>84.07 ns · 48 B</td><td>98.89 ns · 224 B</td><td class=x>4.7× less allocated</td></tr>
-<tr><td>Untyped <code>Send(object)</code></td><td class=r>72.29 ns · 48 B</td><td>114.64 ns · 296 B</td><td class=x>1.6× faster</td></tr>
-<tr><td>Publish to 2 handlers</td><td class=r>113.0 ns · 112 B</td><td>195.8 ns · 464 B</td><td class=x>1.7× faster</td></tr>
-<tr><td>Publish to 5 handlers</td><td class=r>238.9 ns · 208 B</td><td>364.4 ns · 920 B</td><td class=x>1.5× faster</td></tr>
-<tr><td>Publish to 20 handlers</td><td class=r>861.3 ns · 688 B</td><td>1,293.4 ns · 3,200 B</td><td class=x>4.7× less allocated</td></tr>
-<tr><td><code>Send</code> with a FluentValidation behavior</td><td class=r>521.4 ns · 1.13 KB</td><td>543.8 ns · 1.27 KB</td><td class=x>less allocated; time within noise</td></tr>
-<tr><td>Streaming (<code>CreateStream</code>, 10 items)</td><td class=r>362.0 ns · 344 B</td><td>683.6 ns · 608 B</td><td class=x>1.9× faster</td></tr></table></div>
-<p class=note>The generated concrete path adds 0 B of its own (27.03 ns), checked by a unit test. Untyped dispatch costs the same with 1 or 25 handler types, and concurrent dispatch shows zero lock contention.</p>
+<tr><td>Cold start (first dispatch, DI build included)</td><td class=r>22.44 µs · 26.03 KB</td><td>416.15 µs · 614.77 KB</td><td class=x>18.6× faster</td></tr>
+<tr><td><code>Send</code>, no behaviors (<code>ISender</code>)</td><td class=r>86.11 ns · 48 B</td><td>105.58 ns · 216 B</td><td class=x>4.5× less allocated</td></tr>
+<tr><td>Untyped <code>Send(object)</code></td><td class=r>79.44 ns · 48 B</td><td>128.28 ns · 288 B</td><td class=x>1.6× faster</td></tr>
+<tr><td>Publish to 2 handlers</td><td class=r>122.6 ns · 112 B</td><td>195.7 ns · 440 B</td><td class=x>1.6× faster</td></tr>
+<tr><td>Publish to 5 handlers</td><td class=r>245.2 ns · 208 B</td><td>382.9 ns · 872 B</td><td class=x>1.6× faster</td></tr>
+<tr><td>Publish to 20 handlers</td><td class=r>880.4 ns · 688 B</td><td>1,274.2 ns · 3,032 B</td><td class=x>4.4× less allocated</td></tr>
+<tr><td><code>Send</code> with a FluentValidation behavior</td><td class=r>485.5 ns · 1.11 KB</td><td>517.5 ns · 1.26 KB</td><td class=x>6% faster, less allocated</td></tr>
+<tr><td>Streaming (<code>CreateStream</code>, 10 items)</td><td class=r>410.1 ns · 336 B</td><td>689.7 ns · 592 B</td><td class=x>1.7× faster</td></tr></table></div>
+<p class=note>The generated concrete path adds 0 B of its own (31.66 ns), checked by a unit test. Untyped dispatch costs the same with 1 or 25 handler types, and concurrent dispatch shows zero lock contention.</p>
 <h3>Jobs: Rogue vs Hangfire 1.8</h3>
 <div class=scroll><table><tr><th>Store, jobs</th><th>Rogue</th><th>Hangfire</th><th>Rogue wins by</th></tr>
-<tr><td>In memory, 1,000 jobs (per job)</td><td class=r>4.4 µs · 1.1 KB</td><td>71.5 µs · 38.0 KB</td><td class=x>16× faster</td></tr>
-<tr><td>In memory, 10,000 jobs (per job)</td><td class=r>4.5 µs · 1.1 KB</td><td>48.1 µs · 37.8 KB</td><td class=x>10.7× faster</td></tr>
-<tr><td>In memory, 100,000 jobs (per job)</td><td class=r>4.8 µs · 1.1 KB</td><td>49.4 µs · 37.8 KB</td><td class=x>10.3× faster, 34× less allocated</td></tr>
-<tr><td>SQL Server, 1,000 jobs (total)</td><td class=r>1.70 min · 18.6 MB</td><td>3.19 min · 134.4 MB</td><td class=x>1.9× faster, 7× less allocated</td></tr></table></div>
-<p class=note>Rogue with <code>EnqueueMany</code> and a scope per batch. Bulk enqueue is free in Rogue; in Hangfire it is a Pro feature, so Hangfire enqueues one job at a time. Rogue's one-at-a-time <code>Enqueue</code> still wins every row. The SQL Server run sat on a spinning disk, so its times count commits, not CPU.</p>
+<tr><td>In memory, 1,000 jobs (per job)</td><td class=r>3.6 µs · 1.1 KB</td><td>47.0 µs · 37.7 KB</td><td class=x>13× faster</td></tr>
+<tr><td>In memory, 10,000 jobs (per job)</td><td class=r>3.8 µs · 1.1 KB</td><td>52.0 µs · 37.7 KB</td><td class=x>13.8× faster</td></tr>
+<tr><td>In memory, 100,000 jobs (per job)</td><td class=r>4.9 µs · 1.1 KB</td><td>47.6 µs · 37.7 KB</td><td class=x>9.6× faster, 34× less allocated</td></tr>
+<tr><td>SQL Server, 1,000 jobs (total)</td><td class=r>1.44 min · 18.7 MB</td><td>2.92 min · 136.0 MB</td><td class=x>2× faster, 7× less allocated</td></tr></table></div>
+<p class=note>Rogue with <code>EnqueueMany</code> and a scope per batch. Bulk enqueue is free in Rogue; in Hangfire it is a Pro feature, so Hangfire enqueues one job at a time. Rogue's one-at-a-time <code>Enqueue</code> wins every row too, and in memory it is faster still: 2.9 µs per job. The SQL Server run sat on a spinning disk, so its times count commits, not CPU.</p>
 <h3>Validation: SkathIO.Rogue.Validation vs FluentValidation 12</h3>
 <div class=scroll><table><tr><th>Order</th><th>Rogue</th><th>FluentValidation</th><th>Rogue wins by</th></tr>
-<tr><td>Valid</td><td class=r>25.2 ns · 0 B</td><td>2,518 ns · 4,064 B</td><td class=x>100× faster, nothing allocated</td></tr>
-<tr><td>Two broken lines</td><td class=r>317 ns · 888 B</td><td>6,198 ns · 8,536 B</td><td class=x>20× faster, 10× less allocated</td></tr></table></div>
-<p class=note>BenchmarkDotNet 0.15.8 on .NET 10, Intel Core i7-6700HQ laptop. Mediator and validation numbers are from the full 2.0.0 run; the jobs numbers are a ShortRun. The method, error bands and raw data are in <a href="https://github.com/skathio/rogue/blob/main/docs/benchmarks.md">docs/benchmarks.md</a>.</p></section>
+<tr><td>Valid</td><td class=r>32.0 ns · 0 B</td><td>2,578 ns · 4,064 B</td><td class=x>80× faster, nothing allocated</td></tr>
+<tr><td>Two broken lines</td><td class=r>306 ns · 888 B</td><td>5,892 ns · 8,512 B</td><td class=x>19× faster, 10× less allocated</td></tr></table></div>
+<p class=note>BenchmarkDotNet 0.16.0-preview.2 on .NET 11, Intel Core i7-6700HQ laptop. Mediator and validation numbers are from the full 3.0.0 run; the jobs numbers are a ShortRun. The method, error bands and raw data are in <a href="https://github.com/skathio/rogue/blob/main/docs/benchmarks.md">docs/benchmarks.md</a>.</p></section>
 
 <section id="compared"><div class=eyebrow>Why Rogue</div><h2>Compared</h2>
 <h3>Mediator</h3>

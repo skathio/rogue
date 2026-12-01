@@ -119,10 +119,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          # Both SDKs: the .NET 11 SDK builds, and the bench runs on the .NET 10 runtime (see its csproj).
-          dotnet-version: |
-            10.0.x
-            11.0.x
+          dotnet-version: '11.0.x'
       - name: Benchmark smoke run
         run: dotnet run --project bench/SkathIO.Rogue.Benchmarks/SkathIO.Rogue.Benchmarks.csproj -c Release -- --filter '*NoBehavior*' --job short --exporters json
       - name: Check allocation threshold
@@ -171,10 +168,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          # Both SDKs: the .NET 11 SDK builds, and the bench runs on the .NET 10 runtime (see its csproj).
-          dotnet-version: |
-            10.0.x
-            11.0.x
+          dotnet-version: '11.0.x'
       - name: Jobs benchmark smoke run (Rogue against Hangfire.InMemory)
         run: dotnet run --project bench/SkathIO.Rogue.Benchmarks.Jobs/SkathIO.Rogue.Benchmarks.Jobs.csproj -c Release -- --filter '*InMemoryJobsBenchmarks*' --job short --exporters json
       - name: Check Rogue's allocation per job
@@ -212,10 +206,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          # Both SDKs: the .NET 11 SDK builds, and the bench runs on the .NET 10 runtime (see its csproj).
-          dotnet-version: |
-            10.0.x
-            11.0.x
+          dotnet-version: '11.0.x'
       - name: Validation benchmark smoke run (Rogue against FluentValidation and MediatR)
         run: dotnet run --project bench/SkathIO.Rogue.Benchmarks.Validation/SkathIO.Rogue.Benchmarks.Validation.csproj -c Release -- --filter '*ValidationBenchmarks*' --job short --exporters json
       - name: Check Rogue's allocation per validation
