@@ -18,10 +18,10 @@ Rogue is a drop-in alternative to MediatR built for the modern .NET ecosystem: r
 | Dispatch | Reflection | Source-gen (monomorphized) | **Source-gen (DI-resolved)** |
 | Native AOT | No | Yes | **Yes** |
 | Pipeline behaviors | Open generic | Open generic | **Open generic + `[BehaviorOrder]`** |
-| Streaming (`IAsyncEnumerable<T>`) | Yes | Yes | **Yes, 1.9× faster than MediatR** |
+| Streaming (`IAsyncEnumerable<T>`) | Yes | Yes | **Yes, 1.7× faster than MediatR** |
 | Migration path from MediatR | — | Manual | **One-line + compat shim** |
 
-Benchmarks: Rogue meets or beats MediatR across the measured warm-path scenarios (single-handler `Send`, notification fan-out at N = 2 / 5 / 20, a 10-item stream, and validated `Send` with a real FluentValidation behavior) and leads cold-start by ~20.7×. See [docs/benchmarks.md](docs/benchmarks.md) and [bench/RESULTS.md](bench/RESULTS.md) for the full measured tables and methodology.
+Benchmarks: Rogue meets or beats MediatR across the measured warm-path scenarios (single-handler `Send`, notification fan-out at N = 2 / 5 / 20, a 10-item stream, and validated `Send` with a real FluentValidation behavior) and leads cold-start by ~18.5×. See [docs/benchmarks.md](docs/benchmarks.md) and [bench/RESULTS.md](bench/RESULTS.md) for the full measured tables and methodology.
 
 ---
 
@@ -263,9 +263,9 @@ if you're upgrading from a version that predates validator auto-discovery, and t
 Rogue dispatches via source-generated, DI-resolved methods — no reflection on the hot path.
 
 - **0 bytes allocated** on the generated concrete dispatch path (`RogueDispatcher.Send{Request}`) for a behavior-free, synchronously-completing handler; the portable `ISender.Send<T>` path boxes one `ValueTask<T>` by design
-- **Faster than MediatR** on the measured warm paths (single-handler `Send`, notification fan-out at N = 2 / 5 / 20) and ~20.7× faster cold-start — no runtime assembly scan
-- **Background jobs 9 to 10× faster than Hangfire** in memory: at 100,000 jobs, 4.8 µs and 1.1 KB per job against Hangfire.InMemory's 49.4 µs and 37.8 KB; on SQL Server, Rogue finishes 1,000 jobs in a little over half Hangfire's time
-- **Generated validation about 100× faster than FluentValidation** on a valid order: 25.2 ns and 0 B against 2,518 ns and 4,064 B
+- **Faster than MediatR** on the measured warm paths (single-handler `Send`, notification fan-out at N = 2 / 5 / 20) and ~18.5× faster cold-start — no runtime assembly scan
+- **Background jobs 8 to 17× faster than Hangfire** in memory: at 100,000 jobs, 2.9 to 5.7 µs and 1.1 to 1.7 KB per job against Hangfire.InMemory's 47.6 µs and 37.7 KB; on SQL Server, Rogue finishes 1,000 jobs in about half Hangfire's time
+- **Generated validation about 80× faster than FluentValidation** on a valid order: 32.0 ns and 0 B against 2,578 ns and 4,064 B
 - **Native AOT compatible** — no dynamic code generation, no `Expression.Compile()`, no `MakeGenericMethod`
 - **`ValueTask`-based** throughout — avoids unnecessary heap allocations vs `Task`
 
