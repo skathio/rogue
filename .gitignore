@@ -22,8 +22,11 @@ bench/results/*
 !bench/results/2026-11-21-284630b/
 !bench/results/2026-11-22-696836e/
 !bench/results/2026-11-22-ed39edf/
+!bench/results/2026-12-01-415dfab/
 # BenchmarkDotNet artifact output (local + CI)
 BenchmarkDotNet.Artifacts/
+# BenchmarkDotNet 0.16 builds each benchmark run in a .bdn/ folder next to the project.
+.bdn/
 
 # Internal planning and tooling — not part of the public repo, except the agent skills
 .somi/
