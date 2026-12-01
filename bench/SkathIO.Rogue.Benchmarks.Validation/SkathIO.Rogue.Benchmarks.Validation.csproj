@@ -1,15 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- net10.0, not net11.0: BenchmarkDotNet 0.15.8 does not recognise the net11.0 runtime and aborts
-         ("GetRuntimeVersion not implemented for NotRecognized"). Move when a release supports it. -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <Optimize>true</Optimize>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="..\..\src\SkathIO.Rogue\SkathIO.Rogue.csproj" />
     <!-- Analyzer reference makes the Rogue generator run in this bench compilation, -->
     <!-- discovering the benchmark handlers and emitting the dispatcher (PD-26). -->
