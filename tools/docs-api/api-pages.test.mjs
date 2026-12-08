@@ -97,9 +97,9 @@ function hiddenTypes(project) {
   return new Set(sources.flatMap((f) => [...readFileSync(join(root, f), 'utf8').matchAll(HIDDEN_TYPE)].map((m) => m[1])))
 }
 
-test('docfx is a local dotnet tool at 2.81.0 and writes Markdown for net10.0', () => {
+test('docfx is a local dotnet tool at 2.82.0 and writes Markdown for net10.0', () => {
   const manifest = JSON.parse(readFileSync(join(root, '.config', 'dotnet-tools.json'), 'utf8'))
-  assert.equal(manifest.tools?.docfx?.version, '2.81.0')
+  assert.equal(manifest.tools?.docfx?.version, '2.82.0')
   const entries = JSON.parse(readFileSync(join(import.meta.dirname, 'docfx.json'), 'utf8')).metadata
   assert.ok(entries.length > 0, 'docfx.json has no metadata section')
   for (const e of entries) {
